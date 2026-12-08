@@ -1,27 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { AlertCircle, PackageOpen, RefreshCw, SearchX } from 'lucide-react';
-import { CategoryFilter } from '../components/CategoryFilter';
-import { Pagination } from '../components/Pagination';
-import { ProductGrid } from '../components/ProductGrid';
-import { ProductSort } from '../components/ProductSort';
-import { PRODUCTS_PAGE_SIZE } from '../constants/pagination';
-import { SORT_OPTIONS } from '../constants/sorting';
-import { useSearch } from '../context/SearchContext';
-import { useCategories } from '../hooks/useCategories';
-import { useDebounce } from '../hooks/useDebounce';
-import { useProducts } from '../hooks/useProducts';
-import './ProductsPage.css';
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { AlertCircle, PackageOpen, RefreshCw, SearchX } from "lucide-react";
+import { CategoryFilter } from "../components/CategoryFilter";
+import { Pagination } from "../components/Pagination";
+import { ProductGrid } from "../components/ProductGrid";
+import { ProductSort } from "../components/ProductSort";
+import { PRODUCTS_PAGE_SIZE } from "../constants/pagination";
+import { SORT_OPTIONS } from "../constants/sorting";
+import { useSearch } from "../context/SearchContext";
+import { useCategories } from "../hooks/useCategories";
+import { useDebounce } from "../hooks/useDebounce";
+import { useProducts } from "../hooks/useProducts";
+import "./ProductsPage.css";
 
 export function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { searchQuery, setSearchQuery, clearSearch } = useSearch();
   const debouncedSearch = useDebounce(searchQuery, 350);
 
-  const urlQuery = searchParams.get('q') ?? '';
-  const urlCategory = searchParams.get('category') ?? '';
-  const urlSortBy = searchParams.get('sortBy') ?? '';
-  const urlOrder = searchParams.get('order') ?? '';
+  const urlQuery = searchParams.get("q") ?? "";
+  const urlCategory = searchParams.get("category") ?? "";
+  const urlSortBy = searchParams.get("sortBy") ?? "";
+  const urlOrder = searchParams.get("order") ?? "";
 
   const trimmedUrlQuery = urlQuery.trim();
   const isSearching = trimmedUrlQuery.length > 0;
@@ -30,7 +30,7 @@ export function ProductsPage() {
   const [prevCatalogKey, setPrevCatalogKey] = useState(
     `${trimmedUrlQuery}|${urlCategory}|${urlSortBy}|${urlOrder}`,
   );
-  const prevUrlQueryRef = useRef('');
+  const prevUrlQueryRef = useRef("");
 
   const catalogKey = `${trimmedUrlQuery}|${urlCategory}|${urlSortBy}|${urlOrder}`;
   if (catalogKey !== prevCatalogKey) {
@@ -56,9 +56,9 @@ export function ProductsPage() {
     setSearchParams((prevParams) => {
       const nextParams = new URLSearchParams(prevParams);
       if (trimmedDebounced.length > 0) {
-        nextParams.set('q', trimmedDebounced);
+        nextParams.set("q", trimmedDebounced);
       } else {
-        nextParams.delete('q');
+        nextParams.delete("q");
       }
       return nextParams;
     });
@@ -91,34 +91,27 @@ export function ProductsPage() {
     !urlCategory ||
     !hasLoadedCategories ||
     categories.some((cat) => cat.slug === urlCategory);
-  const activeCategory = isValidUrlCategory ? urlCategory : '';
+  const activeCategory = isValidUrlCategory ? urlCategory : "";
 
   const selectedSort =
     SORT_OPTIONS.find(
-      (option) =>
-        option.sortBy === urlSortBy && option.order === urlOrder,
+      (option) => option.sortBy === urlSortBy && option.order === urlOrder,
     ) ?? SORT_OPTIONS[0];
   const activeSortOption = selectedSort.value;
 
   const effectivePage = currentPage;
   const skip = (effectivePage - 1) * PRODUCTS_PAGE_SIZE;
 
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-    isFetching,
-    isPlaceholderData,
-  } = useProducts({
-    limit: PRODUCTS_PAGE_SIZE,
-    skip,
-    search: trimmedUrlQuery,
-    category: activeCategory,
-    ...(selectedSort.sortBy
-      ? { sortBy: selectedSort.sortBy, order: selectedSort.order }
-      : {}),
-  });
+  const { data, isLoading, isError, refetch, isFetching, isPlaceholderData } =
+    useProducts({
+      limit: PRODUCTS_PAGE_SIZE,
+      skip,
+      search: trimmedUrlQuery,
+      category: activeCategory,
+      ...(selectedSort.sortBy
+        ? { sortBy: selectedSort.sortBy, order: selectedSort.order }
+        : {}),
+    });
 
   const products = data?.products ?? [];
   const total = data?.total ?? 0;
@@ -137,9 +130,9 @@ export function ProductsPage() {
     setSearchParams((prevParams) => {
       const nextParams = new URLSearchParams(prevParams);
       if (categorySlug) {
-        nextParams.set('category', categorySlug);
+        nextParams.set("category", categorySlug);
       } else {
-        nextParams.delete('category');
+        nextParams.delete("category");
       }
       return nextParams;
     });
@@ -158,11 +151,11 @@ export function ProductsPage() {
     setSearchParams((prevParams) => {
       const nextParams = new URLSearchParams(prevParams);
       if (nextOption.sortBy && nextOption.order) {
-        nextParams.set('sortBy', nextOption.sortBy);
-        nextParams.set('order', nextOption.order);
+        nextParams.set("sortBy", nextOption.sortBy);
+        nextParams.set("order", nextOption.order);
       } else {
-        nextParams.delete('sortBy');
-        nextParams.delete('order');
+        nextParams.delete("sortBy");
+        nextParams.delete("order");
       }
       return nextParams;
     });
@@ -172,11 +165,11 @@ export function ProductsPage() {
   function handleClearSearch() {
     clearSearch();
     setSearchParams((prevParams) => {
-      if (!prevParams.has('q')) {
+      if (!prevParams.has("q")) {
         return prevParams;
       }
       const nextParams = new URLSearchParams(prevParams);
-      nextParams.delete('q');
+      nextParams.delete("q");
       return nextParams;
     });
     setCurrentPage(1);
@@ -187,7 +180,7 @@ export function ProductsPage() {
       return;
     }
     setCurrentPage(nextPage);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
@@ -210,7 +203,9 @@ export function ProductsPage() {
         isRetrying={isCategoriesFetching}
       />
 
-      {isLoading && <ProductGrid isLoading skeletonCount={PRODUCTS_PAGE_SIZE} />}
+      {isLoading && (
+        <ProductGrid isLoading skeletonCount={PRODUCTS_PAGE_SIZE} />
+      )}
 
       {!isLoading && isError && (
         <div className="products-state-card" role="alert">
@@ -228,7 +223,7 @@ export function ProductsPage() {
             disabled={isFetching}
           >
             <RefreshCw size={16} aria-hidden="true" />
-            {isFetching ? 'Retrying...' : 'Retry'}
+            {isFetching ? "Retrying..." : "Retry"}
           </button>
         </div>
       )}
@@ -244,17 +239,17 @@ export function ProductsPage() {
           </div>
           <h2 className="products-state-title">
             {isSearching
-              ? 'No matching products found'
+              ? "No matching products found"
               : activeCategory
-                ? 'No products in this category'
-                : 'No products available'}
+                ? "No products in this category"
+                : "No products available"}
           </h2>
           <p className="products-state-text">
             {isSearching
               ? `No products matched "${trimmedUrlQuery}". Try a different keyword or clear your search.`
               : activeCategory
                 ? `No products were found in ${selectedCategoryName}. Try another category or view all products.`
-                : 'There are currently no products to display. Please check back soon.'}
+                : "There are currently no products to display. Please check back soon."}
           </p>
           {isSearching && (
             <button
@@ -269,7 +264,7 @@ export function ProductsPage() {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => handleSelectCategory('')}
+              onClick={() => handleSelectCategory("")}
             >
               View all products
             </button>
@@ -281,19 +276,19 @@ export function ProductsPage() {
         <>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] pb-3 text-sm text-[var(--color-text-muted)]">
             <p>
-              Showing{' '}
+              Showing{" "}
               <span className="font-semibold text-[var(--color-text-heading)]">
                 {startItem}–{endItem}
-              </span>{' '}
-              of{' '}
+              </span>{" "}
+              of{" "}
               <span className="font-semibold text-[var(--color-text-heading)]">
                 {total}
-              </span>{' '}
-              {total === 1 ? 'product' : 'products'}
+              </span>{" "}
+              {total === 1 ? "product" : "products"}
               {isSearching && (
                 <>
-                  {' '}
-                  for{' '}
+                  {" "}
+                  for{" "}
                   <span className="font-semibold text-[var(--color-text-heading)]">
                     &ldquo;{trimmedUrlQuery}&rdquo;
                   </span>
@@ -301,8 +296,8 @@ export function ProductsPage() {
               )}
               {!isSearching && activeCategory && (
                 <>
-                  {' '}
-                  in{' '}
+                  {" "}
+                  in{" "}
                   <span className="font-semibold text-[var(--color-text-heading)]">
                     {selectedCategoryName}
                   </span>
@@ -313,11 +308,11 @@ export function ProductsPage() {
               {isFetching && isPlaceholderData && (
                 <span className="text-xs font-medium text-[var(--color-secondary)]">
                   {isSearching
-                    ? 'Searching...'
+                    ? "Searching..."
                     : activeCategory
-                      ? 'Filtering...'
+                      ? "Filtering..."
                       : selectedSort.sortBy
-                        ? 'Sorting...'
+                        ? "Sorting..."
                         : `Loading page ${effectivePage}...`}
                 </span>
               )}
@@ -331,8 +326,8 @@ export function ProductsPage() {
           <div
             className={
               isPlaceholderData
-                ? 'opacity-70 transition-opacity duration-200'
-                : 'transition-opacity duration-200'
+                ? "opacity-70 transition-opacity duration-200"
+                : "transition-opacity duration-200"
             }
           >
             <ProductGrid products={products} />
