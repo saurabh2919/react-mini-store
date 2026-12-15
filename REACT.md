@@ -131,7 +131,7 @@ The count needs no separate state or effect. JavaScript's `reduce` combines valu
 | --- | --- |
 | `INCREASE_QUANTITY` or `DECREASE_QUANTITY` | `map` copies the changed row with a new quantity and keeps the other rows |
 | `REMOVE_ITEM` | `filter` keeps all rows except the requested ID |
-| `CLEAR_CART` | Returns an empty array for future use after checkout |
+| `CLEAR_CART` | Returns an empty array after successful checkout |
 
 ### 4.7 Calculating totals
 
@@ -151,7 +151,7 @@ If storage is blocked or full, the cart still works in memory. Saved prices and 
 
 ### 4.9 Conditional rendering and navigation
 
-An empty cart shows a link to the catalog. With items present, the cart shows the order summary and a link to `/checkout`. A direct visit with an empty cart returns `<Navigate to="/cart" replace />`. Replacing the history entry prevents Back from reopening the blocked checkout page. Checkout is a placeholder until Module 6.
+An empty cart shows a link to the catalog. With items present, the cart shows the order summary and a link to `/checkout`. A signed-in visit to checkout with an empty cart returns `<Navigate to="/cart" replace />`. Replacing the history entry prevents Back from reopening the blocked checkout page.
 
 ### 4.10 Following one update
 
@@ -223,4 +223,56 @@ After login, this returns the shopper to the requested page. Direct sign-in defa
 
 ### 5.10 What the demo covers
 
-The route guard controls which pages React displays. A production backend must also check permissions for each private request. Checkout and order history are placeholders for Modules 6 and 7. Use demo credentials only.
+The route guard controls which pages React displays. A production backend must also check permissions for each private request. Checkout simulates an order. Order history is a placeholder until Module 7. Use demo credentials only.
+
+## Module 6 — Checkout
+
+### 6.1 Choosing the form tools
+
+React Hook Form tracks inputs and errors. Zod describes valid delivery details. The `zodResolver` adapter from `@hookform/resolvers/zod` translates Zod's feedback into errors React Hook Form can display.
+
+### 6.2 Opening checkout
+
+`src/pages/CheckoutPage.jsx` reads the account from `useAuth()` and the cart from `useCart()`. The protected route handles sign-in. A shopper who opens checkout with an empty cart returns to the cart page.
+
+### 6.3 Registering inputs
+
+In `src/components/DeliveryForm.jsx`, `useForm` supplies `register`. Spreading its result on an input connects that field to the form. The field name must match the schema key.
+
+```jsx
+<input type="email" {...register('email')} />
+```
+
+The form uses `defaultValues` to prefill the shopper's name and email. Both remain editable.
+
+### 6.4 Validating delivery details
+
+`src/schemas/deliverySchema.js` trims spaces, checks required fields and validates the email, phone and postal code. For example, the phone rule counts digits while allowing common punctuation. A blank apartment number is fine. These are basic format checks and cannot verify a real address.
+
+### 6.5 Showing errors
+
+With `mode: 'onTouched'`, validation starts when the shopper leaves a field and continues as they edit it. Each field reads its message from `errors[name]?.message`. The input uses `aria-invalid` to mark an error and `aria-describedby` to connect it to the message.
+
+### 6.6 Reviewing the order
+
+The review button sits beside the totals. Its HTML `form="delivery-form"` attribute connects it to the form in the other column. React Hook Form's `handleSubmit(onReview)` validates all fields before passing the cleaned values to the checkout page. Editing a field clears the preview so the shopper reviews the latest address.
+
+### 6.7 Placing a demo order
+
+TanStack Query's `useMutation` tracks an action initiated by the shopper. Calling `order.mutate(...)` runs `placeOrder` in `src/services/orderService.js`. It waits 800 milliseconds, calculates totals in cents and returns the user ID, items, delivery details, totals, time and status. Everything runs in the browser.
+
+### 6.8 Preventing duplicate clicks and handling failures
+
+- A ref stores an `AbortController` immediately, blocking another click before React updates the button.
+- While `isPending` is true, the form and order button are disabled. Leaving checkout during the delay signals cancellation. The service checks that signal before returning an order.
+- If placing the order fails, the ref resets and the shopper can retry with the same details. Editing the form also clears the previous error.
+
+### 6.9 Clearing the cart and showing confirmation
+
+Once `isSuccess` is true, checkout renders `OrderConfirmation` before checking for an empty cart. An effect then dispatches `CLEAR_CART`. The confirmation uses the submitted items from `order.data`, so the total stays visible after the navbar count drops to zero. Both review and confirmation reuse `DeliveryAddress` and `OrderSummary`.
+
+### 6.10 Following an example
+
+Suppose you enter an incomplete email and select **Review delivery details**. The form shows the email error. Correct it and review again to see the address and **Place demo order** button. A successful submission shows the confirmation and empties the cart.
+
+No payment or shipping occurs. The confirmation lasts only while the checkout page stays open. Module 7 will add saved order history.
