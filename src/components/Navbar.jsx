@@ -2,12 +2,18 @@ import { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Menu, Search, ShoppingBag, ShoppingCart, User, X } from 'lucide-react';
+import { useCart } from '../context/CartContext';
 import { useSearch } from '../context/SearchContext';
 import './Navbar.css';
+
+const CartLink = motion.create(Link);
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { searchQuery, setSearchQuery, clearSearch } = useSearch();
+  const { items } = useCart();
+  const itemCount = items.reduce((total, item) => total + item.quantity, 0);
+  const cartLabel = `Shopping cart with ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`;
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -95,17 +101,18 @@ export function Navbar() {
 
         {/* Actions */}
         <div className="navbar-actions">
-          <motion.button
-            type="button"
+          <CartLink
+            to="/cart"
+            onClick={closeMobileMenu}
             className="navbar-icon-btn"
-            aria-label="Shopping cart with 0 items"
+            aria-label={cartLabel}
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.95 }}
-            title="Cart functionality will be added in Module 4"
+            title={cartLabel}
           >
             <ShoppingCart size={20} strokeWidth={1.9} />
-            <span className="navbar-cart-badge">0</span>
-          </motion.button>
+            <span className="navbar-cart-badge">{itemCount}</span>
+          </CartLink>
 
           <motion.button
             type="button"

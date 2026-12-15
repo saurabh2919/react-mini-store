@@ -1,14 +1,20 @@
+import { Link, useLocation } from 'react-router-dom';
 import { Star } from 'lucide-react';
 import './ProductCard.css';
 
 export function ProductCard({ product }) {
-  const { title, price, rating, stock, thumbnail } = product;
+  const { search } = useLocation();
+  const { id, title, price, rating, stock, thumbnail } = product;
   const isInStock = stock > 0;
   const formattedPrice = Number(price).toFixed(2);
   const formattedRating = typeof rating === 'number' ? rating.toFixed(1) : '0.0';
 
   return (
-    <article className="product-card">
+    <Link
+      className="product-card"
+      to={`/products/${id}`}
+      state={{ catalogSearch: search }}
+    >
       <div className="product-card-media">
         <img
           src={thumbnail}
@@ -41,6 +47,6 @@ export function ProductCard({ product }) {
           </span>
         </div>
       </div>
-    </article>
+    </Link>
   );
 }
