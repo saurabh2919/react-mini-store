@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { Menu, Search, ShoppingBag, ShoppingCart, User, X } from 'lucide-react';
+import { LogOut, Menu, Search, ShoppingBag, ShoppingCart, User, X } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useSearch } from '../context/SearchContext';
 import './Navbar.css';
 
-const CartLink = motion.create(Link);
+const MotionLink = motion.create(Link);
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -101,7 +102,7 @@ export function Navbar() {
 
         {/* Actions */}
         <div className="navbar-actions">
-          <CartLink
+          <MotionLink
             to="/cart"
             onClick={closeMobileMenu}
             className="navbar-icon-btn"
@@ -112,18 +113,11 @@ export function Navbar() {
           >
             <ShoppingCart size={20} strokeWidth={1.9} />
             <span className="navbar-cart-badge">{itemCount}</span>
-          </CartLink>
+          </MotionLink>
 
-          <motion.button
-            type="button"
-            className="btn btn-primary navbar-login-btn"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.97 }}
-            title="Authentication will be added in Module 5"
-          >
-            <User size={16} strokeWidth={2} />
-            <span>Sign In</span>
-          </motion.button>
+          <div className="navbar-desktop-account">
+            <NavbarAccount />
+          </div>
 
           {/* Mobile Menu Toggle */}
           <button
@@ -179,18 +173,71 @@ export function Navbar() {
                 </NavLink>
               </nav>
 
-              <button
-                type="button"
-                className="btn btn-primary navbar-mobile-login"
-                onClick={closeMobileMenu}
-              >
-                <User size={16} strokeWidth={2} />
-                <span>Sign In</span>
-              </button>
+              <NavbarAccount onNavigate={closeMobileMenu} />
             </div>
           </motion.div>
         )}
       </AnimatePresence>
     </header>
+  );
+}
+
+function NavbarAccount({ onNavigate }) {
+  const { user, isRestoring, logout } = useAuth();
+  const [failedImage, setFailedImage] = useState(null);
+
+  function handleLogout() {
+    logout();
+    onNavigate?.();
+  }
+
+  if (isRestoring) {
+    return (
+      <span className="navbar-account-loading" role="status">
+        <span className="sr-only">Checking your session</span>
+      </span>
+    );
+  }
+
+  if (!user) {
+    return (
+      <MotionLink
+        to="/login"
+        className="btn btn-primary w-full"
+        onClick={onNavigate}
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.97 }}
+      >
+        <User size={16} aria-hidden="true" />
+        Sign In
+      </MotionLink>
+    );
+  }
+
+  const name = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username;
+
+  return (
+    <div className="navbar-profile">
+      <span className="navbar-avatar" aria-hidden="true">
+        {user.image && failedImage !== user.image ? (
+          <img src={user.image} alt="" onError={() => setFailedImage(user.image)} />
+        ) : (
+          name.charAt(0).toUpperCase()
+        )}
+      </span>
+      <span className="truncate" title={name}>
+        <span className="sr-only">Signed in as </span>
+        {name}
+      </span>
+      <button
+        type="button"
+        className="navbar-icon-btn ml-auto shrink-0"
+        aria-label="Sign out"
+        title="Sign out"
+        onClick={handleLogout}
+      >
+        <LogOut size={18} aria-hidden="true" />
+      </button>
+    </div>
   );
 }
