@@ -13,25 +13,24 @@ export function HomePage() {
         transition={{ duration: 0.35, ease: 'easeOut' }}
       >
         <span className="home-badge">
-          <Sparkles size={14} />
-          <span>New Collection</span>
+          <Sparkles size={14} aria-hidden="true" />
+          <span>Vela demo store</span>
         </span>
 
         <h1 className="home-title">
-          Everyday essentials, designed with quiet simplicity.
+          Everyday essentials for home, work and play.
         </h1>
 
         <p className="home-subtitle">
-          Welcome to Vela. Explore a curated selection of modern products
-          crafted for daily life. Full catalog, search, cart, and checkout are
-          coming up next.
+          Browse groceries, furniture and tech. Try checkout with sample details
+          and see your demo orders in this browser. No payment is required.
         </p>
 
         <div className="home-actions">
           <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
             <Link to="/products" className="btn btn-primary home-cta">
-              <span>Browse Products</span>
-              <ArrowRight size={16} />
+              <span>Browse products</span>
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </motion.div>
         </div>

@@ -39,7 +39,7 @@ export function DeliveryForm({ user, onReview, onEdit }) {
   return (
     <form
       id="delivery-form"
-      className="checkout-panel delivery-form"
+      className="store-panel store-form delivery-form"
       aria-labelledby="delivery-heading"
       noValidate
       onSubmit={handleSubmit(onReview)}

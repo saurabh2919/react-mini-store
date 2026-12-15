@@ -323,3 +323,58 @@ A missing storage key means the account has no saved orders here. A missing orde
 After checkout, follow **View orders** and then **View details**. Signing out clears the session while the orders remain in this browser. Signing in as another shopper selects a different storage key. Clearing the site's browser data removes the saved orders.
 
 Use sample delivery details only. Anyone with access to browser storage can inspect or edit these records. A production store would keep orders on a server and check ownership on each request.
+
+## Module 8 — Polish and resilience
+
+### 8.1 Loading placeholders
+
+`Skeleton.jsx` draws a placeholder. `ProductSkeleton.jsx` combines several placeholders into the shape of a product card. While data loads, `ProductGrid.jsx` marks the grid as busy and announces “Loading products” once for the whole grid.
+
+### 8.2 Empty and error states
+
+A successful search can return zero matches. A failed request leaves the result unknown. `PageState.jsx` shares the layout while letting each page offer the right action. `EmptyState` accepts children such as a link, and `ErrorState` shows a retry button when given an `onRetry` function.
+
+### 8.3 Quick view
+
+Follow a click from `ProductCard.jsx` to `ProductGrid.jsx`. The grid remembers only the selected ID and looks up the product in the current results.
+
+```jsx
+const [selectedId, setSelectedId] = useState(null);
+const selectedProduct = products.find((product) => product.id === selectedId);
+```
+
+If the product disappears from the results, the lookup returns `undefined`. In `QuickView.jsx`, an effect closes the native dialog through a ref. When a product is selected, the dialog reuses `ProductGallery` and `ProductInfo` without another product request.
+
+### 8.4 Toast notifications
+
+`useToast()` returns a function that displays a short message. In `ToastContext.jsx`, an effect starts a four-second timer. Its cleanup cancels the previous timer so an older message cannot dismiss a newer one. Quick view has its own provider so feedback appears inside the active dialog.
+
+### 8.5 Motion preferences
+
+`AnimatePresence` lets a toast finish its exit animation before it disappears. In `main.jsx`, `MotionConfig reducedMotion="user"` respects the device's reduced motion preference. Opacity fades can still run.
+
+### 8.6 Responsive forms
+
+A media query checks the viewport. A container query checks the space available to a component. Look for `@container (min-width: 27rem)` in `DeliveryForm.css`. This lets the form adapt when the order summary takes up part of a wide screen.
+
+### 8.7 Keyboard navigation
+
+The skip link in `MainLayout.jsx` lets keyboard users jump past the navbar. Quick view uses a native `<dialog>` so Escape closes it. Its `onClose` handler clears the selected ID, keeping React in sync with the browser.
+
+### 8.8 Missing pages
+
+The `*` route in `App.jsx` renders `NotFoundPage` for unknown paths. Compare `/unknown` with `/products/abc`. The second path matches the product route, so the details page handles the invalid ID.
+
+### 8.9 Avoiding unnecessary work
+
+`memo` lets React skip rendering a product card or cart item when its props stay the same. The grid passes the same `setSelectedId` function to every card. Opening Quick view can then update the grid while unchanged cards skip work.
+
+`ProductsPage.jsx` also passes `enabled: !checkingCategory` to the products hook. This delays the request while the page checks a category from the URL.
+
+### 8.10 Shared styles
+
+`variables.css` defines reusable values for the design. `global.css` uses shared classes such as `.store-page` and `.store-panel` to keep page layouts consistent. Component CSS handles details specific to one component.
+
+### 8.11 Following a shopper's path
+
+Start with a filtered catalog, open Quick view and choose **View full details**. The link passes `catalogSearch` in navigation state so the details page can build a return link with the same filters. Compare that with opening the details URL directly, where the page needs a fallback link.

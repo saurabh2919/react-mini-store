@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Globe, Mail, MessageCircle, ShoppingBag } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import './Footer.css';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -16,12 +16,12 @@ export function Footer() {
             <span className="footer-brand-text">Vela</span>
           </Link>
           <p className="footer-description">
-            Thoughtfully curated everyday essentials, built for modern living.
+            A practice store with simulated checkout. No payments or shipments.
           </p>
         </div>
 
         <nav className="footer-nav" aria-label="Footer navigation">
-          <h3 className="footer-heading">Explore</h3>
+          <h2 className="footer-heading">Explore</h2>
           <ul className="footer-links">
             <li>
               <Link to="/" className="footer-link">
@@ -36,35 +36,13 @@ export function Footer() {
           </ul>
         </nav>
 
-        <div className="footer-social-col">
-          <h3 className="footer-heading">Connect</h3>
-          <div className="footer-socials">
-            <a
-              href="#website"
-              className="footer-social-link"
-              aria-label="Website"
-              onClick={(e) => e.preventDefault()}
-            >
-              <Globe size={18} />
-            </a>
-            <a
-              href="#community"
-              className="footer-social-link"
-              aria-label="Community"
-              onClick={(e) => e.preventDefault()}
-            >
-              <MessageCircle size={18} />
-            </a>
-            <a
-              href="#email"
-              className="footer-social-link"
-              aria-label="Email support"
-              onClick={(e) => e.preventDefault()}
-            >
-              <Mail size={18} />
-            </a>
-          </div>
-        </div>
+        <nav aria-label="Shopping">
+          <h2 className="footer-heading">Shopping</h2>
+          <ul className="footer-links">
+            <li><Link to="/cart" className="footer-link">Shopping cart</Link></li>
+            <li><Link to="/orders" className="footer-link">Order history</Link></li>
+          </ul>
+        </nav>
       </div>
 
       <div className="footer-bottom">

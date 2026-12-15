@@ -1,75 +1,54 @@
-# React Mini Store
+# Vela — React Mini Store
 
-A small e-commerce storefront built with React. Customers can browse a product catalog, search and filter it, view product details, collect items in a cart, and place an order.
+Vela is a React practice store. Browse products from DummyJSON, preview an item, add it to your cart and place a mock order. Checkout saves the order in your browser. No payment is collected and nothing ships.
 
-This is a learning project. Its goal is to practice building a realistic, multi-page React application with clean structure rather than to run a real shop.
+## Run locally
 
-## Overview
-
-The app models the core flow of an online store:
-
-1. **Discover**: browse, search, filter, and sort products.
-2. **Decide**: open a product to see its details.
-3. **Collect**: add items to a cart that persists between visits.
-4. **Buy**: sign in, enter delivery details, and place an order.
-5. **Review**: look back at past orders.
-
-Product data comes from a public fake REST API, so no backend setup is needed. Orders and payment are simulated and nothing is charged.
-
-## Tech Stack
-
-| Area | Tool |
-|---|---|
-| UI | React |
-| Build tool | Vite |
-| Routing | React Router |
-| Server data and caching | TanStack Query |
-| Global client state | Zustand |
-| Forms and validation | React Hook Form, Zod |
-| HTTP client | Axios |
-
-## Getting Started
-
-### Prerequisites
-
-- A recent LTS version of [Node.js](https://nodejs.org/)
-- npm (included with Node.js)
-
-### Installation
+Install a recent LTS release of Node.js with npm. To clone and start the project, run the following commands.
 
 ```bash
-git clone <your-repository-url>
-cd <repository-folder>
-npm install
-```
-
-### Run in development
-
-```bash
+git clone https://github.com/saurabh2919/react-mini-store.git
+cd react-mini-store
+npm ci
 npm run dev
 ```
 
-Open the local URL printed in the terminal (usually `http://localhost:5173`).
+Open the URL printed by Vite. The app uses `https://dummyjson.com` by default. To use a compatible API, set `VITE_API_BASE_URL` in a local `.env` file before starting Vite.
 
-### Build for production
+## Try the store
 
-```bash
-npm run build
-npm run preview
-```
+1. Open `/products`, search for a product and change the sort order. Copy the URL to reopen the same catalog view.
+2. Open Quick view, choose an image and add the product to your cart. Press Escape to close the preview.
+3. Visit `/cart`, change the quantity and reload the page to see the saved cart.
+4. Proceed to `/checkout`. If prompted, sign in with a demo username and password from the [DummyJSON users list](https://dummyjson.com/users). Use fictional delivery details.
+5. Place the order and open `/orders`. Select an order to see the prices and quantities saved at checkout.
 
-## Project Principles
+## Where data lives
 
-- **Separation of concerns:** UI components, data-fetching code, and global state are kept in separate places.
-- **Server state vs client state:** data from the API is managed by TanStack Query, while UI and cart state live in Zustand or local component state.
-- **Validated input:** form data is checked with Zod schemas before it is used.
-- **Resilient UI:** loading, empty, and error states are handled wherever data is fetched.
+| Data | Storage | Scope |
+|---|---|---|
+| Search, category, sort and page | URL query parameters | Shareable catalog view |
+| Products and categories | TanStack Query cache | Current app instance |
+| Cart | localStorage, `vela.cart` | Shared across accounts in this browser profile |
+| Login session | sessionStorage, `vela.auth` | Current tab |
+| Orders and delivery details | localStorage, `vela.orders.<userId>` | Grouped by demo account in this browser profile |
 
-## Notes
+Signing out leaves saved orders on the device. Anyone with access to the browser's storage can inspect them. Clearing site data removes the saved cart and orders.
 
-- Because the API is a public demo service, its data and availability are outside this project's control.
-- Orders are not stored on a real server.
+## Explore the code
 
-## Contributing
+| Start here | What to look for |
+|---|---|
+| `src/App.jsx` | React Router routes and protected pages |
+| `src/hooks/` and `src/services/` | TanStack Query caching and Axios requests |
+| `src/context/` | React Context for search, authentication, cart and notifications, plus useReducer for cart updates |
+| `src/components/DeliveryForm.jsx` | React Hook Form and Zod validation |
+| `src/components/` and `src/styles/` | Reusable React components, Motion animations, Lucide icons, Tailwind CSS and shared CSS variables |
 
-This is a personal learning project, but suggestions and issues are welcome.
+See [REACT.md](REACT.md) for the concepts behind each feature. The project uses React 19, JavaScript and Vite.
+
+## Other npm commands
+
+- `npm run lint` checks the code with Oxlint.
+- `npm run build` creates a production build in `dist/`.
+- `npm run preview` serves the production build locally.

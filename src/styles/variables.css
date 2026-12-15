@@ -5,10 +5,12 @@
   --color-secondary: #0f766e;
   --color-secondary-soft: #f0fdfa;
   --color-accent: #ea580c;
-  --color-accent-hover: #c2410c;
+  --color-accent-strong: #c2410c;
+  --color-accent-hover: var(--color-accent-strong);
   --color-accent-soft: #fff7ed;
 
   --color-error: #b42318;
+  --color-error-soft: #fef3f2;
 
   /* Neutrals */
   --color-bg: #f8fafc;
@@ -16,7 +18,7 @@
   --color-surface-muted: #f1f5f9;
   --color-text: #334155;
   --color-text-heading: #0f172a;
-  --color-text-muted: #64748b;
+  --color-text-muted: #56677e;
   --color-text-inverse: #ffffff;
   --color-border: #e2e8f0;
   --color-border-strong: #cbd5e1;
