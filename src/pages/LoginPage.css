@@ -1,0 +1,77 @@
+.login-page {
+  padding: clamp(2rem, 8vh, 5rem) var(--space-4);
+}
+
+.login-card {
+  max-width: 27rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.login-card h1 {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--color-text-heading);
+}
+
+.login-card p {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.login-card p[role='alert'] {
+  padding: var(--space-3);
+  background: var(--color-accent-soft);
+  border-left: 3px solid var(--color-accent);
+  color: var(--color-text-heading);
+}
+
+.login-card form {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.login-card label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.login-card input {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.login-password {
+  position: relative;
+}
+
+.login-password input {
+  padding-right: var(--space-12);
+}
+
+.login-password button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--space-12);
+  cursor: pointer;
+  color: var(--color-secondary);
+}
+
+.login-card button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
