@@ -12,6 +12,7 @@ const MotionLink = motion.create(Link);
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { searchQuery, setSearchQuery, clearSearch } = useSearch();
+  const { isAuthenticated } = useAuth();
   const { items } = useCart();
   const itemCount = items.reduce((total, item) => total + item.quantity, 0);
   const cartLabel = `Shopping cart with ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`;
@@ -95,6 +96,9 @@ export function Navbar() {
           <NavLink to="/products" className={navLinkClass}>
             Products
           </NavLink>
+          {isAuthenticated && (
+            <NavLink to="/orders" className={navLinkClass}>Orders</NavLink>
+          )}
         </nav>
 
         {/* Desktop Search */}
@@ -171,6 +175,17 @@ export function Navbar() {
                 >
                   Products
                 </NavLink>
+                {isAuthenticated && (
+                  <NavLink
+                    to="/orders"
+                    className={({ isActive }) =>
+                      isActive ? 'navbar-mobile-link navbar-mobile-link--active' : 'navbar-mobile-link'
+                    }
+                    onClick={closeMobileMenu}
+                  >
+                    Orders
+                  </NavLink>
+                )}
               </nav>
 
               <NavbarAccount onNavigate={closeMobileMenu} />

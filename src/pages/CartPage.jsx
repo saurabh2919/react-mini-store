@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ShoppingBag } from 'lucide-react';
 import { CartItem } from '../components/CartItem';
 import { OrderSummary } from '../components/OrderSummary';
 import { useCart } from '../context/CartContext';
+import { calculateCartTotals } from '../utils/cartUtils';
 import './CartPage.css';
 
 export function CartPage() {
@@ -36,7 +37,7 @@ export function CartPage() {
             ))}
           </ul>
           <div className="grid gap-4">
-            <OrderSummary items={items} />
+            <OrderSummary totals={calculateCartTotals(items)} />
             <Link className="btn btn-primary" to="/checkout">
               Proceed to checkout <ArrowRight size={16} aria-hidden="true" />
             </Link>

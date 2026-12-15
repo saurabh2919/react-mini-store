@@ -1,3 +1,4 @@
+import { OrderMetadata } from './OrderMetadata';
 import { useEffect, useRef } from 'react';
 import { CircleCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -6,7 +7,7 @@ import { OrderSummary } from './OrderSummary';
 
 export function OrderConfirmation({ order }) {
   const heading = useRef(null);
-  const { delivery, items, placedAt } = order;
+  const { delivery, totals } = order;
 
   useEffect(() => {
     heading.current.focus();
@@ -20,14 +21,15 @@ export function OrderConfirmation({ order }) {
         <p className="mt-2">No payment was taken. No items will be shipped.</p>
       </header>
       <div className="checkout-panel">
-        <h2>Delivery details</h2>
+        <OrderMetadata order={order} />
+        <h2 className="mt-5">Delivery details</h2>
         <DeliveryAddress delivery={delivery} />
-        <p className="checkout-note mt-3">
-          Placed on <time dateTime={placedAt}>{new Date(placedAt).toLocaleString()}</time>
-        </p>
       </div>
-      <OrderSummary items={items} />
-      <Link className="btn btn-primary" to="/products">Continue shopping</Link>
+      <OrderSummary totals={totals} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Link className="btn btn-outline" to="/orders">View orders</Link>
+        <Link className="btn btn-primary" to="/products">Continue shopping</Link>
+      </div>
     </section>
   );
 }
