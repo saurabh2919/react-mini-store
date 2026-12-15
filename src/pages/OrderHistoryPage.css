@@ -1,13 +1,5 @@
 .order-history {
   max-width: 52rem;
-  padding-block: var(--space-8) var(--space-12);
-}
-
-.order-history h1 {
-  font-size: var(--text-3xl);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--color-text-heading);
 }
 
 .order-history-note {
@@ -15,16 +7,7 @@
   margin-bottom: var(--space-6);
 }
 
-.order-history-card {
-  padding: var(--space-5);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  overflow-wrap: anywhere;
-}
-
-.order-history-card img {
+.order-history img {
   flex-shrink: 0;
   object-fit: contain;
   background: var(--color-surface-muted);

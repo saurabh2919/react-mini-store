@@ -5,7 +5,7 @@ export function OrderSummary({ totals }) {
   const { subtotal, discount, total } = totals;
 
   return (
-    <section className="order-summary">
+    <section className="store-panel order-summary">
       <h2>Order summary</h2>
       <dl aria-live="polite" aria-atomic="true">
         <div>

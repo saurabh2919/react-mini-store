@@ -1,6 +1,8 @@
+import { useReducedMotion } from "motion/react";
 import { useEffect } from "react";
 import { useCatalogParams } from "../hooks/useCatalogParams";
-import { AlertCircle, PackageOpen, RefreshCw, SearchX } from "lucide-react";
+import { EmptyState, ErrorState } from "../components/PageState";
+import { SearchX } from "lucide-react";
 import { CategoryFilter } from "../components/CategoryFilter";
 import { Pagination } from "../components/Pagination";
 import { ProductGrid } from "../components/ProductGrid";
@@ -13,8 +15,8 @@ import { useProducts } from "../hooks/useProducts";
 import "./ProductsPage.css";
 
 export function ProductsPage() {
+  const reduceMotion = useReducedMotion();
   const { search, category, sort, currentPage, updateCatalog } = useCatalogParams();
-  const { clearSearch } = useSearch();
   const isSearching = Boolean(search);
 
   const {
@@ -33,10 +35,13 @@ export function ProductsPage() {
     categories.some((cat) => cat.slug === category);
   const activeCategory = isValidUrlCategory ? category : "";
 
+  // A direct category link needs validation before we request its products.
+  const checkingCategory = Boolean(category) && isCategoriesLoading;
   const skip = (currentPage - 1) * PRODUCTS_PAGE_SIZE;
 
   const { data, isLoading, isError, refetch, isFetching, isPlaceholderData } =
     useProducts({
+      enabled: !checkingCategory,
       limit: PRODUCTS_PAGE_SIZE,
       skip,
       search,
@@ -46,12 +51,13 @@ export function ProductsPage() {
         : {}),
     });
 
+  const loading = checkingCategory || isLoading;
   const products = data?.products ?? [];
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PRODUCTS_PAGE_SIZE));
   const startItem = (data?.skip ?? 0) + 1;
   const endItem = startItem + products.length - 1;
-  const pageOutOfRange = Boolean(data) && !isPlaceholderData && currentPage > totalPages;
+  const pageOutOfRange = !checkingCategory && Boolean(data) && !isPlaceholderData && currentPage > totalPages;
   const selectedCategoryName =
     categories.find((cat) => cat.slug === activeCategory)?.name ??
     activeCategory;
@@ -75,13 +81,13 @@ export function ProductsPage() {
   function handlePageChange(nextPage) {
     if (nextPage < 1 || nextPage > totalPages || nextPage === currentPage) return;
     updateCatalog({ page: nextPage });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   }
 
   return (
-    <section className="container products-page">
+    <section className="container store-page">
       <header className="products-header">
-        <h1 className="products-title">Products</h1>
+        <h1 className="page-title mb-2">Products</h1>
         <p className="products-description">
           Explore our curated collection of everyday essentials, tech, and home
           goods.
@@ -98,63 +104,38 @@ export function ProductsPage() {
         isRetrying={isCategoriesFetching}
       />
 
-      {(isLoading || pageOutOfRange) && (
+      {(loading || pageOutOfRange) && (
         <ProductGrid isLoading skeletonCount={PRODUCTS_PAGE_SIZE} />
       )}
 
-      {!isLoading && isError && (
-        <div className="products-state-card" role="alert">
-          <div className="products-state-icon products-state-icon--error">
-            <AlertCircle size={28} strokeWidth={1.75} />
-          </div>
-          <h2 className="products-state-title">Unable to load products</h2>
-          <p className="products-state-text">
-            Something went wrong while loading the catalog. Please try again.
-          </p>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => refetch()}
-            disabled={isFetching}
-          >
-            <RefreshCw size={16} aria-hidden="true" />
-            {isFetching ? "Retrying..." : "Retry"}
-          </button>
-        </div>
+      {!loading && isError && (
+        <ErrorState
+          title="Unable to load products"
+          message="Something went wrong while loading the catalog. Please try again."
+          onRetry={() => refetch()}
+          isRetrying={isFetching}
+        />
       )}
 
-      {!isLoading && !pageOutOfRange && !isError && products.length === 0 && (
-        <div className="products-state-card">
-          <div className="products-state-icon">
-            {isSearching ? (
-              <SearchX size={28} strokeWidth={1.75} />
-            ) : (
-              <PackageOpen size={28} strokeWidth={1.75} />
-            )}
-          </div>
-          <h2 className="products-state-title">
-            {isSearching
+      {!loading && !pageOutOfRange && !isError && products.length === 0 && (
+        <EmptyState
+          icon={isSearching ? SearchX : undefined}
+          title={
+            isSearching
               ? "No matching products found"
               : activeCategory
                 ? "No products in this category"
-                : "No products available"}
-          </h2>
-          <p className="products-state-text">
-            {isSearching
+                : "No products available"
+          }
+          message={
+            isSearching
               ? `No products matched "${search}"${activeCategory ? ` in ${selectedCategoryName}` : ""}. Try a different keyword or clear your search.`
               : activeCategory
                 ? `No products were found in ${selectedCategoryName}. Try another category or view all products.`
-                : "There are currently no products to display. Please check back soon."}
-          </p>
-          {isSearching && (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={clearSearch}
-            >
-              Clear search
-            </button>
-          )}
+                : "There are currently no products to display. Please check back soon."
+          }
+        >
+          {isSearching && <ClearSearchButton />}
           {!isSearching && activeCategory && (
             <button
               type="button"
@@ -164,13 +145,13 @@ export function ProductsPage() {
               View all products
             </button>
           )}
-        </div>
+        </EmptyState>
       )}
 
-      {!isLoading && !isError && products.length > 0 && (
+      {!loading && !isError && products.length > 0 && (
         <>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] pb-3 text-sm text-[var(--color-text-muted)]">
-            <p>
+            <p className="wrap-anywhere">
               Showing{" "}
               <span className="font-semibold text-[var(--color-text-heading)]">
                 {startItem}–{endItem}
@@ -237,5 +218,15 @@ export function ProductsPage() {
         </>
       )}
     </section>
+  );
+}
+
+// Only the button needs access to the navbar's in-progress search.
+function ClearSearchButton() {
+  const { clearSearch } = useSearch();
+  return (
+    <button type="button" className="btn btn-primary" onClick={clearSearch}>
+      Clear search
+    </button>
   );
 }

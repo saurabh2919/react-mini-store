@@ -1,11 +1,14 @@
+import { useToast } from '../context/ToastContext';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
+import { SessionSkeleton } from '../components/Skeleton';
 import { useAuth } from '../context/AuthContext';
 import { loginUser } from '../services/api/authService';
 import './LoginPage.css';
 
 export function LoginPage() {
+  const notify = useToast();
   const { isAuthenticated, isRestoring, setSession } = useAuth();
   const { state } = useLocation();
   const [username, setUsername] = useState('');
@@ -39,6 +42,7 @@ export function LoginPage() {
       if (controller.signal.aborted) return;
       setPassword('');
       setSession(session);
+      notify('You’re signed in.');
     } catch (error) {
       if (controller.signal.aborted) return;
       if (error.status === 400 || error.status === 401) {
@@ -53,7 +57,7 @@ export function LoginPage() {
   }
 
   if (isRestoring) {
-    return <p className="login-page text-center" role="status">Checking your session…</p>;
+    return <SessionSkeleton />;
   }
 
   if (isAuthenticated) {
@@ -63,10 +67,10 @@ export function LoginPage() {
   return (
     <section className="login-page">
       <div className="login-card">
-        <h1>Sign in to Vela</h1>
+        <h1 className="page-title mb-2">Sign in to Vela</h1>
         <p>Use a DummyJSON demo account for this practice store.</p>
 
-        <form onSubmit={handleSubmit} onChange={() => setErrorMessage('')}>
+        <form className="store-form" onSubmit={handleSubmit} onChange={() => setErrorMessage('')}>
           <div>
             <label htmlFor="username">Username</label>
             <input

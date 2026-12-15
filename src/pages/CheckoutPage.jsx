@@ -1,3 +1,4 @@
+import { useToast } from '../context/ToastContext';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
@@ -15,9 +16,11 @@ import { OrderStorageError } from '../utils/orderStorage';
 import './CheckoutPage.css';
 
 export function CheckoutPage() {
+  const notify = useToast();
   const { user } = useAuth();
   const { items, dispatch } = useCart();
   const [delivery, setDelivery] = useState(null);
+  const reviewHeading = useRef(null);
   const pendingOrder = useRef(null);
   const order = useMutation({
     mutationFn: placeOrder,
@@ -32,10 +35,16 @@ export function CheckoutPage() {
     return () => pendingOrder.current?.abort();
   }, []);
 
+  useEffect(() => {
+    if (delivery) reviewHeading.current?.focus();
+  }, [delivery]);
+
   // Wait until the completed order is available before emptying the cart.
   useEffect(() => {
-    if (order.isSuccess) dispatch({ type: 'CLEAR_CART' });
-  }, [order.isSuccess, dispatch]);
+    if (!order.isSuccess) return;
+    dispatch({ type: 'CLEAR_CART' });
+    notify('Demo order placed.');
+  }, [order.isSuccess, dispatch, notify]);
 
   function handlePlaceOrder() {
     if (!delivery || pendingOrder.current) return;
@@ -59,9 +68,9 @@ export function CheckoutPage() {
   }
 
   return (
-    <section className="container checkout-page">
+    <section className="container store-page">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1>Checkout</h1>
+        <h1 className="page-title">Checkout</h1>
         <Link className="btn btn-outline" to="/cart">
           <ArrowLeft size={16} aria-hidden="true" /> Back to cart
         </Link>
@@ -69,7 +78,7 @@ export function CheckoutPage() {
 
       <div className="checkout-layout">
         <div className="grid min-w-0 gap-6">
-          <section className="checkout-panel">
+          <section className="store-panel">
             <h2>Contact information</h2>
             <p className="mt-2">Signed in as {user.username}</p>
             {user.email && <p className="checkout-note">{user.email}</p>}
@@ -85,7 +94,7 @@ export function CheckoutPage() {
         </div>
 
         <div className="grid min-w-0 gap-6">
-          <section className="checkout-panel">
+          <section className="store-panel">
             <h2>Items in your order</h2>
             <OrderItems items={items} />
           </section>
@@ -95,10 +104,10 @@ export function CheckoutPage() {
               Review delivery details
             </button>
           )}
-          <div aria-live="polite">
+          <div>
             {delivery && (
-              <section className="checkout-panel">
-                <h2>Deliver to</h2>
+              <section className="store-panel">
+                <h2 ref={reviewHeading} tabIndex={-1}>Deliver to</h2>
                 <DeliveryAddress delivery={delivery} />
                 <p className="mt-3">{delivery.phone}</p>
                 <p>{delivery.email}</p>
