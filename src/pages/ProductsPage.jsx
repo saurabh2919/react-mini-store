@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect } from "react";
+import { useCatalogParams } from "../hooks/useCatalogParams";
 import { AlertCircle, PackageOpen, RefreshCw, SearchX } from "lucide-react";
 import { CategoryFilter } from "../components/CategoryFilter";
 import { Pagination } from "../components/Pagination";
@@ -9,73 +9,13 @@ import { PRODUCTS_PAGE_SIZE } from "../constants/pagination";
 import { SORT_OPTIONS } from "../constants/sorting";
 import { useSearch } from "../context/SearchContext";
 import { useCategories } from "../hooks/useCategories";
-import { useDebounce } from "../hooks/useDebounce";
 import { useProducts } from "../hooks/useProducts";
 import "./ProductsPage.css";
 
 export function ProductsPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { searchQuery, setSearchQuery, clearSearch } = useSearch();
-  const debouncedSearch = useDebounce(searchQuery, 350);
-
-  const urlQuery = searchParams.get("q") ?? "";
-  const urlCategory = searchParams.get("category") ?? "";
-  const urlSortBy = searchParams.get("sortBy") ?? "";
-  const urlOrder = searchParams.get("order") ?? "";
-
-  const trimmedUrlQuery = urlQuery.trim();
-  const isSearching = trimmedUrlQuery.length > 0;
-
-  const [currentPage, setCurrentPage] = useState(1);
-  const [prevCatalogKey, setPrevCatalogKey] = useState(
-    `${trimmedUrlQuery}|${urlCategory}|${urlSortBy}|${urlOrder}`,
-  );
-  const prevUrlQueryRef = useRef("");
-
-  const catalogKey = `${trimmedUrlQuery}|${urlCategory}|${urlSortBy}|${urlOrder}`;
-  if (catalogKey !== prevCatalogKey) {
-    setPrevCatalogKey(catalogKey);
-    if (currentPage !== 1) {
-      setCurrentPage(1);
-    }
-  }
-
-  useEffect(() => {
-    if (prevUrlQueryRef.current !== urlQuery) {
-      return;
-    }
-
-    const trimmedDebounced = debouncedSearch.trim();
-    if (
-      debouncedSearch !== searchQuery ||
-      trimmedDebounced === trimmedUrlQuery
-    ) {
-      return;
-    }
-
-    setSearchParams((prevParams) => {
-      const nextParams = new URLSearchParams(prevParams);
-      if (trimmedDebounced.length > 0) {
-        nextParams.set("q", trimmedDebounced);
-      } else {
-        nextParams.delete("q");
-      }
-      return nextParams;
-    });
-  }, [
-    debouncedSearch,
-    searchQuery,
-    trimmedUrlQuery,
-    urlQuery,
-    setSearchParams,
-  ]);
-
-  useEffect(() => {
-    if (prevUrlQueryRef.current !== urlQuery) {
-      prevUrlQueryRef.current = urlQuery;
-      setSearchQuery(urlQuery);
-    }
-  }, [urlQuery, setSearchQuery]);
+  const { search, category, sort, currentPage, updateCatalog } = useCatalogParams();
+  const { clearSearch } = useSearch();
+  const isSearching = Boolean(search);
 
   const {
     data: categories = [],
@@ -88,98 +28,53 @@ export function ProductsPage() {
   const hasLoadedCategories =
     !isCategoriesLoading && !isCategoriesError && categories.length > 0;
   const isValidUrlCategory =
-    !urlCategory ||
+    !category ||
     !hasLoadedCategories ||
-    categories.some((cat) => cat.slug === urlCategory);
-  const activeCategory = isValidUrlCategory ? urlCategory : "";
+    categories.some((cat) => cat.slug === category);
+  const activeCategory = isValidUrlCategory ? category : "";
 
-  const selectedSort =
-    SORT_OPTIONS.find(
-      (option) => option.sortBy === urlSortBy && option.order === urlOrder,
-    ) ?? SORT_OPTIONS[0];
-  const activeSortOption = selectedSort.value;
-
-  const effectivePage = currentPage;
-  const skip = (effectivePage - 1) * PRODUCTS_PAGE_SIZE;
+  const skip = (currentPage - 1) * PRODUCTS_PAGE_SIZE;
 
   const { data, isLoading, isError, refetch, isFetching, isPlaceholderData } =
     useProducts({
       limit: PRODUCTS_PAGE_SIZE,
       skip,
-      search: trimmedUrlQuery,
+      search,
       category: activeCategory,
-      ...(selectedSort.sortBy
-        ? { sortBy: selectedSort.sortBy, order: selectedSort.order }
+      ...(sort.sortBy
+        ? { sortBy: sort.sortBy, order: sort.order }
         : {}),
     });
 
   const products = data?.products ?? [];
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PRODUCTS_PAGE_SIZE));
-  const startItem = total === 0 ? 0 : skip + 1;
-  const endItem = Math.min(effectivePage * PRODUCTS_PAGE_SIZE, total);
+  const startItem = (data?.skip ?? 0) + 1;
+  const endItem = startItem + products.length - 1;
+  const pageOutOfRange = Boolean(data) && !isPlaceholderData && currentPage > totalPages;
   const selectedCategoryName =
     categories.find((cat) => cat.slug === activeCategory)?.name ??
     activeCategory;
 
-  function handleSelectCategory(categorySlug) {
-    if (categorySlug === activeCategory) {
-      return;
+  // A bookmarked page may no longer exist if the catalog shrinks.
+  useEffect(() => {
+    if (pageOutOfRange) {
+      updateCatalog({ page: totalPages }, { replace: true });
     }
+  }, [pageOutOfRange, totalPages, updateCatalog]);
 
-    setSearchParams((prevParams) => {
-      const nextParams = new URLSearchParams(prevParams);
-      if (categorySlug) {
-        nextParams.set("category", categorySlug);
-      } else {
-        nextParams.delete("category");
-      }
-      return nextParams;
-    });
-    setCurrentPage(1);
+  function handleSelectCategory(slug) {
+    if (slug !== activeCategory) updateCatalog({ category: slug });
   }
 
-  function handleSortChange(nextSort) {
-    const nextOption =
-      SORT_OPTIONS.find((option) => option.value === nextSort) ??
-      SORT_OPTIONS[0];
-
-    if (nextOption.value === activeSortOption) {
-      return;
-    }
-
-    setSearchParams((prevParams) => {
-      const nextParams = new URLSearchParams(prevParams);
-      if (nextOption.sortBy && nextOption.order) {
-        nextParams.set("sortBy", nextOption.sortBy);
-        nextParams.set("order", nextOption.order);
-      } else {
-        nextParams.delete("sortBy");
-        nextParams.delete("order");
-      }
-      return nextParams;
-    });
-    setCurrentPage(1);
-  }
-
-  function handleClearSearch() {
-    clearSearch();
-    setSearchParams((prevParams) => {
-      if (!prevParams.has("q")) {
-        return prevParams;
-      }
-      const nextParams = new URLSearchParams(prevParams);
-      nextParams.delete("q");
-      return nextParams;
-    });
-    setCurrentPage(1);
+  function handleSortChange(value) {
+    const option = SORT_OPTIONS.find((item) => item.value === value);
+    if (option) updateCatalog({ sortBy: option.sortBy, order: option.order });
   }
 
   function handlePageChange(nextPage) {
-    if (nextPage < 1 || nextPage > totalPages || nextPage === currentPage) {
-      return;
-    }
-    setCurrentPage(nextPage);
+    if (nextPage < 1 || nextPage > totalPages || nextPage === currentPage) return;
+    updateCatalog({ page: nextPage });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -203,7 +98,7 @@ export function ProductsPage() {
         isRetrying={isCategoriesFetching}
       />
 
-      {isLoading && (
+      {(isLoading || pageOutOfRange) && (
         <ProductGrid isLoading skeletonCount={PRODUCTS_PAGE_SIZE} />
       )}
 
@@ -228,7 +123,7 @@ export function ProductsPage() {
         </div>
       )}
 
-      {!isLoading && !isError && products.length === 0 && (
+      {!isLoading && !pageOutOfRange && !isError && products.length === 0 && (
         <div className="products-state-card">
           <div className="products-state-icon">
             {isSearching ? (
@@ -246,7 +141,7 @@ export function ProductsPage() {
           </h2>
           <p className="products-state-text">
             {isSearching
-              ? `No products matched "${trimmedUrlQuery}". Try a different keyword or clear your search.`
+              ? `No products matched "${search}"${activeCategory ? ` in ${selectedCategoryName}` : ""}. Try a different keyword or clear your search.`
               : activeCategory
                 ? `No products were found in ${selectedCategoryName}. Try another category or view all products.`
                 : "There are currently no products to display. Please check back soon."}
@@ -255,7 +150,7 @@ export function ProductsPage() {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={handleClearSearch}
+              onClick={clearSearch}
             >
               Clear search
             </button>
@@ -290,11 +185,11 @@ export function ProductsPage() {
                   {" "}
                   for{" "}
                   <span className="font-semibold text-[var(--color-text-heading)]">
-                    &ldquo;{trimmedUrlQuery}&rdquo;
+                    &ldquo;{search}&rdquo;
                   </span>
                 </>
               )}
-              {!isSearching && activeCategory && (
+              {activeCategory && (
                 <>
                   {" "}
                   in{" "}
@@ -311,13 +206,13 @@ export function ProductsPage() {
                     ? "Searching..."
                     : activeCategory
                       ? "Filtering..."
-                      : selectedSort.sortBy
+                      : sort.sortBy
                         ? "Sorting..."
-                        : `Loading page ${effectivePage}...`}
+                        : `Loading page ${currentPage}...`}
                 </span>
               )}
               <ProductSort
-                value={activeSortOption}
+                value={sort.value}
                 onChange={handleSortChange}
               />
             </div>
@@ -336,6 +231,7 @@ export function ProductsPage() {
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
+            isDisabled={isPlaceholderData}
             onPageChange={handlePageChange}
           />
         </>

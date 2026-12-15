@@ -10,8 +10,8 @@ import { NotFoundPage } from './pages/NotFoundPage';
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <SearchProvider>
-        <BrowserRouter>
+      <BrowserRouter>
+        <SearchProvider>
           <Routes>
             <Route element={<MainLayout />}>
               <Route path="/" element={<HomePage />} />
@@ -19,8 +19,8 @@ function App() {
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
-        </BrowserRouter>
-      </SearchProvider>
+        </SearchProvider>
+      </BrowserRouter>
     </QueryClientProvider>
   );
 }

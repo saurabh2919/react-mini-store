@@ -19,20 +19,18 @@ This document lists the React concepts and React-related libraries used in this 
 - **Used in:** `src/components/ProductCard.jsx`, `src/components/ProductGrid.jsx`, `src/components/CategoryFilter.jsx`, `src/components/ProductSort.jsx`, `src/components/Pagination.jsx`, `src/context/SearchContext.jsx`
 
 ### 4. `useState` Hook
-- **Description:** Lets a component remember and update local values (like the current page number or whether a mobile menu is open) and automatically re-render when they change.
-- **Used in:** `src/pages/ProductsPage.jsx`, `src/components/Navbar.jsx`, `src/context/SearchContext.jsx`, `src/hooks/useDebounce.js`
+- **Description:** Lets a component remember and update local values (like the search draft or whether a mobile menu is open) and automatically re-render when they change.
+- **Used in:** `src/components/Navbar.jsx`, `src/context/SearchContext.jsx`, `src/hooks/useDebounce.js`
 
 ### 5. `useEffect` Hook
 - **Description:** Runs side effects after a component renders, such as starting a debounce timer or keeping the URL and search state in sync.
 - **Used in:** `src/pages/ProductsPage.jsx`, `src/hooks/useDebounce.js`
 
-### 6. `useRef` Hook
-- **Description:** Stores a mutable value that persists across re-renders without causing the component to re-render when updated (useful for tracking previous values).
-- **Used in:** `src/pages/ProductsPage.jsx`
+### 6. URL state
+The catalog stores search, category, sort and page in the URL. A shared link opens the same results. Changing a filter removes the page parameter to return to page one. See `src/hooks/useCatalogParams.js`.
 
-### 7. `useCallback` Hook
-- **Description:** Remembers a function definition between re-renders so child components or effects do not receive a brand-new function on every render.
-- **Used in:** `src/context/SearchContext.jsx`
+### 7. Derived data
+When both search and category are active, TanStack Query caches all matches for the search. Its `select` function filters by category before slicing the current page. This keeps the total accurate and avoids another request when switching pages. See `src/hooks/useProducts.js`.
 
 ### 8. Context API (`createContext` and `useContext`)
 - **Description:** Shares data (like the global search query) across many components without having to pass props down manually through every level.
@@ -64,7 +62,7 @@ This document lists the React concepts and React-related libraries used in this 
 
 ### 1. React Router (`react-router-dom`)
 - **Description:** Handles client-side navigation between pages without full page reloads, supports nested layouts (`Outlet`), and reads or updates URL query parameters (`useSearchParams`).
-- **Used in:** `src/App.jsx` (`BrowserRouter`, `Routes`, `Route`), `src/layouts/MainLayout.jsx` (`Outlet`), `src/components/Navbar.jsx` (`Link`, `NavLink`, `useNavigate`, `useLocation`), `src/pages/ProductsPage.jsx` (`useSearchParams`)
+- **Used in:** `src/App.jsx` (`BrowserRouter`, `Routes`, `Route`), `src/layouts/MainLayout.jsx` (`Outlet`), `src/components/Navbar.jsx` (`Link`, `NavLink`, `useNavigate`, `useLocation`), `src/hooks/useCatalogParams.js` (`useSearchParams`), `src/context/SearchContext.jsx` (`useMatch`)
 
 ### 2. TanStack Query (`@tanstack/react-query`)
 - **Description:** Manages server data fetching, caching, loading and error states, request cancellation, and keeping previous data visible while new pages or filters load.
