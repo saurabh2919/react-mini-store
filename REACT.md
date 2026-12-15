@@ -156,3 +156,71 @@ An empty cart shows a link to the catalog. With items present, the cart shows th
 ### 4.10 Following one update
 
 Follow a click on **+** from `CartItem` to the reducer. The reducer returns a new array, React updates the quantity, navbar count and totals, then the effect saves the new cart. This is why the click handler only needs to dispatch one action.
+
+## Module 5 — Authentication
+
+Authentication answers “Who is signed in?” Follow a shopper who opens checkout with items in their cart. The app remembers the checkout address, asks the shopper to sign in, then takes them back to checkout.
+
+### 5.1 Talking to DummyJSON
+
+`src/services/api/authService.js` groups three requests. Each function checks the response before passing data to React.
+
+| Function | Request | Purpose |
+| --- | --- | --- |
+| `loginUser` | `POST /auth/login` | Exchange demo credentials for a profile and two tokens |
+| `getCurrentUser` | `GET /auth/me` | Ask which user the access token belongs to |
+| `refreshSession` | `POST /auth/refresh` | Request fresh tokens using the refresh token |
+
+### 5.2 Controlled inputs
+
+In `src/pages/LoginPage.jsx`, each input gets its value from React state. Typing triggers `onChange`, which updates that state. The eye button switches the password field between hidden and visible without submitting the form.
+
+### 5.3 Sharing the signed-in user
+
+`AuthProvider` in `src/context/AuthContext.jsx` wraps the routes. A component can read the current profile and sign-in status with one hook.
+
+```jsx
+const { user, isAuthenticated, isRestoring, logout } = useAuth();
+```
+
+- `useState` holds the user and restoration status. Changing them updates the screen.
+- `isAuthenticated` is calculated from whether a user exists.
+- `useRef` keeps the current session available to Axios. Updating the tokens alone does not trigger a render.
+
+### 5.4 Submitting the form
+
+`handleSubmit` calls `preventDefault()` to keep the browser on the page. It disables submission while waiting, then calls `setSession` on success. A rejected login shows a message. Leaving the form cancels the pending request using `AbortController`, so a delayed response cannot sign the shopper in later.
+
+### 5.5 Restoring a session
+
+`src/utils/authStorage.js` saves only the two demo tokens in `sessionStorage` under `vela.auth`. The password stays out of storage. On reload, an effect reads those tokens and requests the current profile. While that check runs, `isRestoring` prevents a premature redirect. If storage is blocked, the session works in memory until reload.
+
+### 5.6 Refreshing tokens with Axios interceptors
+
+An interceptor is a function Axios runs before sending a request or when handling a response. In `src/services/api/authInterceptors.js`, the request interceptor attaches the access token to protected requests. Public catalog, login and refresh requests use a separate client.
+
+If the API rejects the access token, the response interceptor uses the refresh token to request a new pair and retries the original request once. Concurrent requests share one refresh. A rejected refresh signs the user out. A temporary network failure leaves saved tokens available for a later reload.
+
+Refresh happens when a protected API request needs it. There is no background timer. Currently the profile check is the protected API call.
+
+### 5.7 Updating the navbar
+
+`NavbarAccount` in `src/components/Navbar.jsx` reads the shared state. It shows a loading placeholder, a Sign In link or the user's name and avatar. If the photo fails, the first letter of the name takes its place.
+
+### 5.8 Signing out
+
+`logout()` calls `setSession(null)`. This clears the local tokens and profile and leaves the cart intact. Each login has its own identity so an earlier refresh response cannot restore a session after logout. Signing out here only clears the browser session.
+
+### 5.9 Protecting routes and returning after login
+
+`src/components/ProtectedRoute.jsx` wraps `/checkout` and `/orders` in `src/App.jsx`. It waits for restoration, then renders the matched page through `Outlet` or redirects to login using `Navigate`. The requested path, query and hash travel in router state.
+
+```jsx
+<Navigate to={state?.from ?? '/products'} replace />
+```
+
+After login, this returns the shopper to the requested page. Direct sign-in defaults to the catalog. The checkout page separately checks whether the cart is empty.
+
+### 5.10 What the demo covers
+
+The route guard controls which pages React displays. A production backend must also check permissions for each private request. Checkout and order history are placeholders for Modules 6 and 7. Use demo credentials only.
