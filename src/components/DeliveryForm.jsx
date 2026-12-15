@@ -48,7 +48,9 @@ export function DeliveryForm({ user, onReview, onEdit }) {
       <h2 id="delivery-heading" className="flex items-center gap-2">
         <Truck size={20} aria-hidden="true" /> Delivery information
       </h2>
-      <p className="checkout-note mt-2">Use sample details for this practice order.</p>
+      <p className="checkout-note mt-2">
+        Use sample details. This demo saves your order and delivery details in this browser.
+      </p>
 
       <div className="delivery-fields">
         {fields.map(({ name, label, type, autoComplete, wide, optional }) => {

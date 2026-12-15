@@ -121,7 +121,7 @@ The count needs no separate state or effect. JavaScript's `reduce` combines valu
 
 ### 4.5 Rendering reusable components
 
-`src/pages/CartPage.jsx` maps each item to a `CartItem` with a stable product ID as its key. The item arrives as a prop. The row gets `dispatch` from context. `OrderSummary` accepts the entire items array so checkout can reuse it.
+`src/pages/CartPage.jsx` maps each item to a `CartItem` with a stable product ID as its key. The item arrives as a prop. The row gets `dispatch` from context. `OrderSummary` accepts totals in cents. Cart and checkout calculate them from current items, while confirmation uses the recorded totals.
 
 ### 4.6 Updating quantities without mutation
 
@@ -223,7 +223,7 @@ After login, this returns the shopper to the requested page. Direct sign-in defa
 
 ### 5.10 What the demo covers
 
-The route guard controls which pages React displays. A production backend must also check permissions for each private request. Checkout simulates an order. Order history is a placeholder until Module 7. Use demo credentials only.
+The route guard controls which pages React displays. A production backend must also check permissions for each private request. Checkout simulates an order. Order history reads the signed-in user’s saved orders from this browser. Use demo credentials only.
 
 ## Module 6 — Checkout
 
@@ -259,7 +259,7 @@ The review button sits beside the totals. Its HTML `form="delivery-form"` attrib
 
 ### 6.7 Placing a demo order
 
-TanStack Query's `useMutation` tracks an action initiated by the shopper. Calling `order.mutate(...)` runs `placeOrder` in `src/services/orderService.js`. It waits 800 milliseconds, calculates totals in cents and returns the user ID, items, delivery details, totals, time and status. Everything runs in the browser.
+TanStack Query's `useMutation` tracks an action initiated by the shopper. Calling `order.mutate(...)` runs `placeOrder` in `src/services/orderService.js`. It calculates totals in cents and copies the order details before the simulated 800 millisecond delay. The result includes the order ID, user ID, items, delivery details, totals, time and status. Everything runs in the browser.
 
 ### 6.8 Preventing duplicate clicks and handling failures
 
@@ -269,10 +269,57 @@ TanStack Query's `useMutation` tracks an action initiated by the shopper. Callin
 
 ### 6.9 Clearing the cart and showing confirmation
 
-Once `isSuccess` is true, checkout renders `OrderConfirmation` before checking for an empty cart. An effect then dispatches `CLEAR_CART`. The confirmation uses the submitted items from `order.data`, so the total stays visible after the navbar count drops to zero. Both review and confirmation reuse `DeliveryAddress` and `OrderSummary`.
+Once `isSuccess` is true, checkout renders `OrderConfirmation` before checking for an empty cart. An effect then dispatches `CLEAR_CART`. The confirmation uses the recorded totals from `order.data.totals`, so the total stays visible after the navbar count drops to zero. Both review and confirmation reuse `DeliveryAddress` and `OrderSummary`.
 
 ### 6.10 Following an example
 
 Suppose you enter an incomplete email and select **Review delivery details**. The form shows the email error. Correct it and review again to see the address and **Place demo order** button. A successful submission shows the confirmation and empties the cart.
 
-No payment or shipping occurs. The confirmation lasts only while the checkout page stays open. Module 7 will add saved order history.
+No payment or shipping occurs. The confirmation lasts only while the checkout page stays open. The order and delivery details remain in this browser under `vela.orders.<userId>`. If saving fails, checkout keeps the cart and form available for retry.
+
+## Module 7 — Order history
+
+### 7.1 Defining an order
+
+`src/schemas/orderSchema.js` describes the data needed to reopen an order. Zod checks the order ID, user ID, timestamp, status, purchased items, delivery information and totals. The demo currently has one status, `Placed`.
+
+### 7.2 Identifying each purchase
+
+`placeOrder` in `src/services/orderService.js` calls `crypto.randomUUID()` once per order attempt. Two purchases of the same product get different order IDs. The product ID identifies the item, while the order ID identifies the purchase.
+
+### 7.3 Saving a snapshot
+
+Suppose a shopper buys two $15 items at 10% off. The order records a unit price of $15, quantity of two and a total of 2,700 cents. If the catalog price later changes to $20, the order still shows $27. Zod copies the fields in the schema and leaves out temporary cart information such as stock.
+
+### 7.4 Storing orders by account
+
+`src/utils/orderStorage.js` uses a separate localStorage key for each account. For example, user 42 has `vela.orders.42`. The value is a JSON array with the newest saved order first. Saving an existing order ID again leaves the list unchanged.
+
+### 7.5 Connecting storage to checkout
+
+After the simulated delay, `placeOrder` checks for cancellation and calls `saveOrder(order)` before returning success. If writing fails, the mutation reports an error and the cart remains available for retry.
+
+### 7.6 Loading history
+
+`src/hooks/useOrders.js` reads the current user from Auth Context. The query key `['orders', userId]` keeps each account's results separate. The query runs locally, including offline, and reads storage again when the page opens. `OrderHistoryPage` maps orders to cards using the order ID as the React key.
+
+### 7.7 Opening one order
+
+React Router matches `/orders/:orderId`. In `OrderDetailsPage`, `useParams()` gets the ID from the URL and `find()` looks for it in the signed-in user's orders. This also works when reopening a saved link in the same browser after signing in.
+
+### 7.8 Reusing components and formatting
+
+- `OrderMetadata` displays the purchase time in the browser's local format, the status and the ID.
+- `OrderItems` displays the current cart at checkout and the saved items on the details page. The parent chooses which items to pass as props.
+- `formatPrice` accepts dollars and `formatCents` accepts whole cents. Both display USD.
+- `DeliveryAddress` and `OrderSummary` reuse the saved address and totals.
+
+### 7.9 Distinguishing empty, missing and damaged data
+
+A missing storage key means the account has no saved orders here. A missing order ID shows the same unavailable message regardless of who owns it. If storage is unreadable, records fail validation or an owner ID differs, the app reports an error and avoids overwriting the history.
+
+### 7.10 Following an order across sessions
+
+After checkout, follow **View orders** and then **View details**. Signing out clears the session while the orders remain in this browser. Signing in as another shopper selects a different storage key. Clearing the site's browser data removes the saved orders.
+
+Use sample delivery details only. Anyone with access to browser storage can inspect or edit these records. A production store would keep orders on a server and check ownership on each request.

@@ -1,10 +1,8 @@
-import { calculateCartTotals } from '../utils/cartUtils';
+import { formatCents } from '../utils/currency';
 import './OrderSummary.css';
 
-const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-
-export function OrderSummary({ items }) {
-  const { subtotal, discount, total } = calculateCartTotals(items);
+export function OrderSummary({ totals }) {
+  const { subtotal, discount, total } = totals;
 
   return (
     <section className="order-summary">
@@ -12,15 +10,15 @@ export function OrderSummary({ items }) {
       <dl aria-live="polite" aria-atomic="true">
         <div>
           <dt>Subtotal</dt>
-          <dd>{currency.format(subtotal / 100)}</dd>
+          <dd>{formatCents(subtotal)}</dd>
         </div>
         <div className="order-discount">
           <dt>Discount</dt>
-          <dd>{currency.format(discount ? -discount / 100 : 0)}</dd>
+          <dd>{formatCents(discount ? -discount : 0)}</dd>
         </div>
         <div className="order-total">
           <dt>Total</dt>
-          <dd>{currency.format(total / 100)}</dd>
+          <dd>{formatCents(total)}</dd>
         </div>
       </dl>
     </section>
