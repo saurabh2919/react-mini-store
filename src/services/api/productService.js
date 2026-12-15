@@ -18,7 +18,14 @@ function assertProductListResponse(data) {
 }
 
 function assertProductResponse(data) {
-  if (!data || typeof data.id !== 'number' || typeof data.title !== 'string') {
+  if (
+    !data ||
+    typeof data.id !== 'number' ||
+    typeof data.title !== 'string' ||
+    !Number.isFinite(data.price) ||
+    !Number.isFinite(data.rating) ||
+    !Number.isFinite(data.stock)
+  ) {
     throw new ApiError('Invalid product details response received from the server.', {
       code: 'INVALID_RESPONSE',
       details: data,
