@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { EmptyState } from '../components/PageState';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ShoppingBag } from 'lucide-react';
 import { CartItem } from '../components/CartItem';
@@ -7,13 +9,14 @@ import { calculateCartTotals } from '../utils/cartUtils';
 import './CartPage.css';
 
 export function CartPage() {
-  const { items } = useCart();
+  const { items, dispatch } = useCart();
+  const heading = useRef(null);
   const isEmpty = items.length === 0;
 
   return (
-    <section className="container cart-page">
+    <section className="container store-page">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1>Shopping cart</h1>
+        <h1 ref={heading} tabIndex={-1} className="page-title">Shopping cart</h1>
         {!isEmpty && (
           <Link className="btn btn-outline" to="/products">
             <ArrowLeft size={16} aria-hidden="true" /> Continue shopping
@@ -21,19 +24,20 @@ export function CartPage() {
         )}
       </header>
       {isEmpty ? (
-        <div className="cart-empty">
-          <ShoppingBag size={40} color="var(--color-secondary)" aria-hidden="true" />
-          <h2 className="text-xl font-semibold">Your cart is empty</h2>
-          <p>Browse the catalog and add a product to get started.</p>
+        <EmptyState
+          icon={ShoppingBag}
+          title="Your cart is empty"
+          message="Browse the catalog and add a product to get started."
+        >
           <Link className="btn btn-primary" to="/products">
             Browse products <ArrowRight size={16} aria-hidden="true" />
           </Link>
-        </div>
+        </EmptyState>
       ) : (
         <div className="cart-layout">
           <ul className="cart-list">
             {items.map((item) => (
-              <CartItem key={item.id} item={item} />
+              <CartItem key={item.id} item={item} dispatch={dispatch} cartHeading={heading} />
             ))}
           </ul>
           <div className="grid gap-4">

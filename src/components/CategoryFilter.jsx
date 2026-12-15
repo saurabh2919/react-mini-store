@@ -1,4 +1,5 @@
 import { AlertCircle, RefreshCw } from 'lucide-react';
+import { Skeleton } from './Skeleton';
 import './CategoryFilter.css';
 
 const SKELETON_COUNT = 8;
@@ -14,18 +15,11 @@ export function CategoryFilter({
 }) {
   if (isLoading) {
     return (
-      <div
-        className="category-filter"
-        aria-label="Loading product categories"
-        aria-busy="true"
-      >
+      <div className="category-filter" role="status">
+        <span className="sr-only">Loading product categories</span>
         <div className="category-filter-list">
           {Array.from({ length: SKELETON_COUNT }, (_, index) => (
-            <span
-              key={index}
-              className="category-chip-skeleton"
-              aria-hidden="true"
-            />
+            <Skeleton key={index} className="category-chip-skeleton" />
           ))}
         </div>
       </div>

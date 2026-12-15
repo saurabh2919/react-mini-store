@@ -1,29 +1,16 @@
+.delivery-form {
+  container-type: inline-size;
+}
+
 .delivery-fields {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   margin-top: var(--space-5);
 }
 
 .delivery-fields > div {
   min-width: 0;
-}
-
-.delivery-fields label {
-  color: var(--color-text-heading);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.delivery-fields input {
-  display: block;
-  width: 100%;
-  margin-top: var(--space-2);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  font-size: var(--text-base);
-  font-weight: 400;
 }
 
 .delivery-fields input[aria-invalid="true"] {
@@ -37,12 +24,12 @@
   font-size: var(--text-sm);
 }
 
-@media (min-width: 640px) {
+.delivery-wide {
+  grid-column: 1 / -1;
+}
+
+@container (min-width: 27rem) {
   .delivery-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .delivery-wide {
-    grid-column: 1 / -1;
   }
 }

@@ -1,0 +1,82 @@
+body:has(.quick-view[open]) {
+  overflow: hidden;
+}
+
+.quick-view {
+  width: min(54rem, 94vw);
+  max-height: 90dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  overscroll-behavior: contain;
+}
+
+.quick-view::backdrop {
+  background: rgb(15 23 42 / 55%);
+}
+
+.quick-view-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 600;
+}
+
+.quick-view-header button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+  border-radius: var(--radius-full);
+}
+
+.quick-view-header button:hover {
+  background: var(--color-surface-muted);
+}
+
+.quick-view-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-5);
+  overflow-wrap: anywhere;
+}
+
+.quick-view .details-title {
+  font-size: var(--text-2xl);
+}
+
+.quick-view .product-gallery {
+  width: min(100%, 18rem);
+  justify-self: center;
+}
+
+@media (max-width: 767px) {
+  .quick-view .gallery-preview {
+    aspect-ratio: auto;
+    height: clamp(9rem, 32dvh, 18rem);
+  }
+}
+
+@media (min-width: 768px) {
+  .quick-view-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--space-8);
+    gap: var(--space-8);
+  }
+
+  .quick-view .product-gallery {
+    width: 100%;
+  }
+}

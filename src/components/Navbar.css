@@ -186,7 +186,7 @@
   height: 1.15rem;
   padding-inline: 0.25rem;
   border-radius: var(--radius-full);
-  background-color: var(--color-accent);
+  background-color: var(--color-accent-strong);
   color: var(--color-text-inverse);
   font-size: 0.6875rem;
   font-weight: 700;
@@ -225,6 +225,9 @@
 .navbar-mobile-content {
   display: flex;
   flex-direction: column;
+  max-height: calc(100dvh - var(--navbar-height) - 2px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   gap: var(--space-4);
   padding-block: var(--space-4);
 }
@@ -258,14 +261,6 @@
   font-weight: 600;
 }
 
-.navbar-account-loading {
-  display: block;
-  width: 6rem;
-  height: 2.375rem;
-  background: var(--color-surface-muted);
-  border-radius: var(--radius-md);
-}
-
 .navbar-profile {
   display: flex;
   align-items: center;
@@ -294,8 +289,20 @@
   object-fit: cover;
 }
 
-/* Tablet & Desktop Breakpoints */
-@media (min-width: 768px) {
+@media (max-width: 899px) {
+  .navbar-search-input {
+    font-size: var(--text-base);
+  }
+
+  .navbar-menu-toggle,
+  .navbar-icon-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* Leave room for search alongside the signed-in account controls. */
+@media (min-width: 900px) {
   .navbar-nav {
     display: flex;
   }

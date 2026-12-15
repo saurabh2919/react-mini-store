@@ -78,4 +78,10 @@
   .product-sort-select {
     width: 100%;
   }
+
+  .product-sort-select {
+    min-height: 2.75rem;
+    min-width: 0;
+    font-size: var(--text-base);
+  }
 }

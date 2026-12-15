@@ -17,10 +17,10 @@ export function OrderConfirmation({ order }) {
     <section className="mx-auto grid max-w-lg gap-6 px-4 py-12">
       <header className="text-center">
         <CircleCheck className="mx-auto mb-4" size={48} color="var(--color-secondary)" aria-hidden="true" />
-        <h1 ref={heading} tabIndex={-1} className="text-3xl font-bold">Demo order placed</h1>
+        <h1 ref={heading} tabIndex={-1} className="page-title">Demo order placed</h1>
         <p className="mt-2">No payment was taken. No items will be shipped.</p>
       </header>
-      <div className="checkout-panel">
+      <div className="store-panel">
         <OrderMetadata order={order} />
         <h2 className="mt-5">Delivery details</h2>
         <DeliveryAddress delivery={delivery} />
