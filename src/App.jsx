@@ -6,6 +6,7 @@ import { SearchProvider } from './context/SearchContext';
 import { queryClient } from './services/queryClient';
 import { MainLayout } from './layouts/MainLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { OrderDetailsPage } from './pages/OrderDetailsPage';
 import { OrderHistoryPage } from './pages/OrderHistoryPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
@@ -32,6 +33,7 @@ function App() {
                   <Route element={<ProtectedRoute />}>
                     <Route path="/checkout" element={<CheckoutPage />} />
                     <Route path="/orders" element={<OrderHistoryPage />} />
+                    <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
                   </Route>
                   <Route path="*" element={<NotFoundPage />} />
                 </Route>

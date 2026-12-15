@@ -46,26 +46,6 @@
   font-size: var(--text-sm);
 }
 
-.checkout-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-  font-size: var(--text-sm);
-}
-
-.checkout-item + .checkout-item {
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
-}
-
-.checkout-item img {
-  flex-shrink: 0;
-  background: var(--color-surface-muted);
-  border-radius: var(--radius-md);
-  object-fit: contain;
-}
-
 @media (min-width: 768px) {
   .checkout-layout {
     grid-template-columns: minmax(0, 1fr) minmax(19rem, 36%);

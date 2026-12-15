@@ -5,10 +5,13 @@ import { Link, Navigate } from 'react-router-dom';
 import { DeliveryAddress } from '../components/DeliveryAddress';
 import { DeliveryForm } from '../components/DeliveryForm';
 import { OrderConfirmation } from '../components/OrderConfirmation';
+import { OrderItems } from '../components/OrderItems';
 import { OrderSummary } from '../components/OrderSummary';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { placeOrder } from '../services/orderService';
+import { calculateCartTotals } from '../utils/cartUtils';
+import { OrderStorageError } from '../utils/orderStorage';
 import './CheckoutPage.css';
 
 export function CheckoutPage() {
@@ -84,21 +87,9 @@ export function CheckoutPage() {
         <div className="grid min-w-0 gap-6">
           <section className="checkout-panel">
             <h2>Items in your order</h2>
-            <ul>
-              {items.map((item) => (
-                <li key={item.id} className="checkout-item">
-                  <img src={item.thumbnail} alt="" width="56" height="56" />
-                  <div>
-                    <p className="font-semibold">{item.title}</p>
-                    <p className="checkout-note">
-                      {item.quantity} × ${item.price.toFixed(2)}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <OrderItems items={items} />
           </section>
-          <OrderSummary items={items} />
+          <OrderSummary totals={calculateCartTotals(items)} />
           {!delivery && (
             <button type="submit" form="delivery-form" className="btn btn-primary">
               Review delivery details
@@ -113,8 +104,10 @@ export function CheckoutPage() {
                 <p>{delivery.email}</p>
                 {order.isError && (
                   <p className="checkout-error" role="alert">
-                    We couldn’t place your order. Your cart and delivery details are still here.
-                    Review them or try again.
+                    {order.error instanceof OrderStorageError
+                      ? order.error.message
+                      : 'We couldn’t place your order. Please try again.'}
+                    {' '}Your cart and delivery details are still here.
                   </p>
                 )}
                 <button
