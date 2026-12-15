@@ -24,7 +24,7 @@ This document lists the React concepts and React-related libraries used in this 
 
 ### 5. `useEffect` Hook
 - **Description:** Runs side effects after a component renders, such as starting a debounce timer or keeping the URL and search state in sync.
-- **Used in:** `src/pages/ProductsPage.jsx`, `src/hooks/useDebounce.js`
+- **Used in:** `src/pages/ProductsPage.jsx`, `src/hooks/useDebounce.js`, `src/context/CartContext.jsx`
 
 ### 6. URL state
 The catalog stores search, category, sort and page in the URL. A shared link opens the same results. Changing a filter removes the page parameter to return to page one. See `src/hooks/useCatalogParams.js`.
@@ -34,7 +34,7 @@ When both search and category are active, TanStack Query caches all matches for 
 
 ### 8. Context API (`createContext` and `useContext`)
 - **Description:** Shares data (like the global search query) across many components without having to pass props down manually through every level.
-- **Used in:** `src/context/SearchContext.jsx`, `src/App.jsx`, `src/components/Navbar.jsx`, `src/pages/ProductsPage.jsx`
+- **Used in:** `src/context/SearchContext.jsx`, `src/context/CartContext.jsx`, `src/App.jsx`, `src/components/Navbar.jsx`, `src/pages/ProductsPage.jsx`
 
 ### 9. Custom Hooks
 - **Description:** Reusable functions whose names start with `use` that package up React hooks and logic (such as debouncing or data fetching) so components stay clean.
@@ -75,3 +75,84 @@ When both search and category are active, TanStack Query caches all matches for 
 ### 4. Lucide React (`lucide-react`)
 - **Description:** Supplies clean, lightweight SVG icons as React components (such as search, cart, arrows, stars, and alert icons).
 - **Used in:** `src/components/Navbar.jsx`, `src/components/ProductCard.jsx`, `src/components/ProductSort.jsx`, `src/components/CategoryFilter.jsx`, `src/components/Pagination.jsx`, `src/pages/ProductsPage.jsx`, `src/pages/HomePage.jsx`, `src/pages/NotFoundPage.jsx`
+
+## Module 3 — Product details
+
+- **Dynamic routes** use one page for many products. For example, `/products/12` matches `/products/:id`. In `ProductDetailsPage.jsx`, `useParams()` returns the string `"12"`, which the page validates and converts to a number.
+- **Query keys** keep each product's data separate. In `useProduct.js`, `['product', 12]` identifies product 12. Passing a null ID disables the request while keeping the hook call unconditional.
+- **Local state** in `ProductGallery.jsx` tracks the selected image. The product ID serves as the gallery key so changing products resets the selection.
+- **Navigation state** lets `ProductCard.jsx` pass the catalog query string to the details page. The return link restores the filters and page, or opens the full catalog for direct visits.
+
+## Module 4 — Shopping cart
+
+### 4.1 Sharing state with Context
+
+`CartProvider` wraps the routes in `src/App.jsx`. The navbar, product details and cart page all read the same cart through `useCart()`. An empty array means the cart is empty. A missing provider triggers an error in the hook.
+
+### 4.2 Managing changes with useReducer
+
+In `src/context/CartContext.jsx`, React gives the provider the current items and a function for requesting changes.
+
+```jsx
+const [items, dispatch] = useReducer(cartReducer, null, loadCart);
+```
+
+The third argument is a lazy initializer. React calls `loadCart` to get the starting items when the provider initializes. After that, each action goes to `src/reducers/cartReducer.js`. The reducer is pure because it calculates the next state without changing the original array or writing to storage.
+
+### 4.3 Adding a product
+
+In `src/pages/ProductDetailsPage.jsx`, the button sends an action when clicked.
+
+```jsx
+dispatch({ type: 'ADD_ITEM', product });
+```
+
+The reducer finds the matching ID. A new product starts at one. Adding it again updates the existing row with the latest price and stock and increases the quantity if stock allows. Only fields needed by the cart are kept.
+
+### 4.4 Deriving the navbar count
+
+`src/components/Navbar.jsx` sums quantities on each render. Two shirts and three hats give a badge count of five, even though the array has only two rows.
+
+```jsx
+const itemCount = items.reduce((total, item) => total + item.quantity, 0);
+```
+
+The count needs no separate state or effect. JavaScript's `reduce` combines values into one result. React's `useReducer` manages state over time.
+
+### 4.5 Rendering reusable components
+
+`src/pages/CartPage.jsx` maps each item to a `CartItem` with a stable product ID as its key. The item arrives as a prop. The row gets `dispatch` from context. `OrderSummary` accepts the entire items array so checkout can reuse it.
+
+### 4.6 Updating quantities without mutation
+
+`src/components/CartItem.jsx` sends an action with the product ID. The controls disable at one and at the saved stock limit. The reducer also checks those limits.
+
+| Action | How the reducer creates the next state |
+| --- | --- |
+| `INCREASE_QUANTITY` or `DECREASE_QUANTITY` | `map` copies the changed row with a new quantity and keeps the other rows |
+| `REMOVE_ITEM` | `filter` keeps all rows except the requested ID |
+| `CLEAR_CART` | Returns an empty array for future use after checkout |
+
+### 4.7 Calculating totals
+
+`calculateCartTotals` in `src/utils/cartUtils.js` treats the listed price as the price before discounts. It calculates in cents and rounds the discount once per row. For two $15 items at 10% off, the subtotal is 3,000 cents, the discount is 300 cents and the total is 2,700 cents. `src/components/OrderSummary.jsx` formats this as $27.00 using `Intl.NumberFormat`.
+
+### 4.8 Persisting the cart with useEffect
+
+```jsx
+useEffect(() => {
+  saveCart(items);
+}, [items]);
+```
+
+After the initial render and whenever the items array changes, the effect synchronizes browser storage. `src/utils/cartStorage.js` saves JSON under `vela.cart` and removes the key when the cart is empty. On refresh, it filters invalid rows and uses a JavaScript `Map` keyed by product ID to keep the last valid row for each product.
+
+If storage is blocked or full, the cart still works in memory. Saved prices and stock are snapshots. Refreshing the browser alone does not fetch current inventory.
+
+### 4.9 Conditional rendering and navigation
+
+An empty cart shows a link to the catalog. With items present, the cart shows the order summary and a link to `/checkout`. A direct visit with an empty cart returns `<Navigate to="/cart" replace />`. Replacing the history entry prevents Back from reopening the blocked checkout page. Checkout is a placeholder until Module 6.
+
+### 4.10 Following one update
+
+Follow a click on **+** from `CartItem` to the reducer. The reducer returns a new array, React updates the quantity, navbar count and totals, then the effect saves the new cart. This is why the click handler only needs to dispatch one action.
