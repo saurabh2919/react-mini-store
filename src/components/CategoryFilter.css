@@ -55,14 +55,6 @@
   width: 6.25rem;
   height: 2.0625rem;
   border-radius: var(--radius-full);
-  background: linear-gradient(
-    90deg,
-    var(--color-surface-muted) 25%,
-    var(--color-border) 50%,
-    var(--color-surface-muted) 75%
-  );
-  background-size: 200% 100%;
-  animation: category-shimmer 1.4s ease-in-out infinite;
 }
 
 .category-chip-skeleton:nth-child(odd) {
@@ -71,15 +63,6 @@
 
 .category-chip-skeleton:nth-child(3n) {
   width: 5.25rem;
-}
-
-@keyframes category-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
 }
 
 .category-filter-error {
@@ -125,7 +108,7 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 899px) {
   .category-filter {
     margin-bottom: var(--space-5);
   }
@@ -135,7 +118,11 @@
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding-bottom: var(--space-1);
+    padding: var(--space-1);
+  }
+
+  .category-chip {
+    min-height: 2.75rem;
   }
 
   .category-filter-list::-webkit-scrollbar {

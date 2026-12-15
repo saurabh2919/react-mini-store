@@ -65,35 +65,8 @@
   border-radius: var(--radius-full);
 }
 
-.skeleton-shimmer {
-  background: linear-gradient(
-    90deg,
-    var(--color-surface-muted) 25%,
-    var(--color-border) 50%,
-    var(--color-surface-muted) 75%
-  );
-  background-size: 200% 100%;
-  animation: product-skeleton-pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes product-skeleton-pulse {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
 @media (max-width: 479px) {
   .product-skeleton-body {
     padding: var(--space-3);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton-shimmer {
-    animation: none;
-    background: var(--color-surface-muted);
   }
 }

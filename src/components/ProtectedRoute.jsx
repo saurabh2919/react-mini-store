@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { SessionSkeleton } from './Skeleton';
 import { useAuth } from '../context/AuthContext';
 
 export function ProtectedRoute() {
@@ -6,7 +7,7 @@ export function ProtectedRoute() {
   const { pathname, search, hash } = useLocation();
 
   if (isRestoring) {
-    return <p className="py-12 text-center" role="status">Checking your session…</p>;
+    return <SessionSkeleton />;
   }
 
   if (!isAuthenticated) {

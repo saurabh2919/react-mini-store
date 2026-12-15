@@ -12,7 +12,7 @@ import {
  * to prevent UI flicker.
  * @param {object} [params] - Optional query params (`limit`, `skip`, `search`, `category`, `select`, `sortBy`, `order`).
  */
-export function useProducts({ search = '', category = '', ...params } = {}) {
+export function useProducts({ search = '', category = '', enabled = true, ...params } = {}) {
   const trimmedSearch = typeof search === 'string' ? search.trim() : '';
   const trimmedCategory = typeof category === 'string' ? category.trim() : '';
   const isSearching = trimmedSearch.length > 0;
@@ -34,6 +34,7 @@ export function useProducts({ search = '', category = '', ...params } = {}) {
 
   return useQuery({
     queryKey,
+    enabled,
     queryFn: ({ signal }) => {
       if (isSearching) {
         return searchProducts(trimmedSearch, { ...searchParams, signal });

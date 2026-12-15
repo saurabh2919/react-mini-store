@@ -1,20 +1,23 @@
+import { memo } from 'react';
+import { motion } from 'motion/react';
+import { useToast } from '../context/ToastContext';
 import { Link } from 'react-router-dom';
 import { Minus, Plus, Trash2 } from 'lucide-react';
-import { useCart } from '../context/CartContext';
+import { formatPrice } from '../utils/currency';
 import './CartItem.css';
 
-export function CartItem({ item }) {
-  const { dispatch } = useCart();
+export const CartItem = memo(function CartItem({ item, dispatch, cartHeading }) {
+  const notify = useToast();
   const { id, title, thumbnail, price, quantity, stock } = item;
   const atStockLimit = quantity >= stock;
 
   return (
-    <li className="cart-item">
-      <Link className="cart-item-link" to={`/products/${id}`}>
+    <motion.li layout="position" transition={{ duration: 0.2 }} className="cart-item">
+      <Link className="cart-item-link" to={`/products/${id}`} state={{ fromCart: true }}>
         <img src={thumbnail} alt="" loading="lazy" />
         <h2>{title}</h2>
       </Link>
-      <p className="cart-item-price">${price.toFixed(2)} each</p>
+      <p className="cart-item-price">{formatPrice(price)} each</p>
       <div className="cart-item-actions">
         <div>
           <div className="cart-quantity">
@@ -42,11 +45,18 @@ export function CartItem({ item }) {
           type="button"
           className="cart-remove"
           aria-label={`Remove ${title} from cart`}
-          onClick={() => dispatch({ type: 'REMOVE_ITEM', id })}
+          onClick={(event) => {
+            const row = event.currentTarget.closest('li');
+            const neighbor = row.nextElementSibling ?? row.previousElementSibling;
+            const target = neighbor?.querySelector('a') ?? cartHeading.current;
+            target.focus();
+            dispatch({ type: 'REMOVE_ITEM', id });
+            notify(`${title} removed from your cart.`);
+          }}
         >
           <Trash2 size={16} aria-hidden="true" /> Remove
         </button>
       </div>
-    </li>
+    </motion.li>
   );
-}
+});

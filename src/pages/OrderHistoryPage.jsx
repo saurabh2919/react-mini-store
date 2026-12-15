@@ -1,36 +1,37 @@
-import { PackageOpen } from 'lucide-react';
+import { EmptyState } from '../components/PageState';
 import { formatCents } from '../utils/currency';
 import { OrderLoadError } from '../components/OrderLoadError';
 import { OrderMetadata } from '../components/OrderMetadata';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { OrderSkeleton } from '../components/Skeleton';
 import { useOrders } from '../hooks/useOrders';
 import './OrderHistoryPage.css';
 
 export function OrderHistoryPage() {
   const { user } = useAuth();
-  const { data: orders, isPending, isError, refetch } = useOrders();
+  const { data: orders, isPending, isError, isFetching, refetch } = useOrders();
 
   return (
-    <section className="container order-history">
-      <h1>Order history</h1>
+    <section className="container store-page order-history">
+      <h1 className="page-title">Order history</h1>
       <p className="order-history-note">Orders saved for {user.username} in this browser.</p>
 
       {isPending ? (
-        <p role="status">Loading orders…</p>
+        <OrderSkeleton label="Loading orders…" />
       ) : isError ? (
-        <OrderLoadError onRetry={() => refetch()} />
+        <OrderLoadError onRetry={() => refetch()} isRetrying={isFetching} />
       ) : orders.length === 0 ? (
-        <div className="order-history-card py-10 text-center">
-          <PackageOpen size={40} className="mx-auto mb-3" color="var(--color-secondary)" aria-hidden="true" />
-          <h2 className="text-xl font-semibold">No orders yet</h2>
-          <p className="mt-2">Your first demo order will appear here after checkout.</p>
-          <Link className="btn btn-primary mt-4" to="/products">Browse products</Link>
-        </div>
+        <EmptyState
+          title="No orders yet"
+          message="Your first demo order will appear here after checkout."
+        >
+          <Link className="btn btn-primary" to="/products">Browse products</Link>
+        </EmptyState>
       ) : (
         <ul className="grid gap-5">
           {orders.map((order) => (
-            <li key={order.id} className="order-history-card">
+            <li key={order.id} className="store-panel">
               <OrderMetadata order={order} />
               <ul className="my-4 grid gap-3">
                 {order.items.map((item) => (

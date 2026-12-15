@@ -1,15 +1,19 @@
-import { useState } from 'react';
+import { useToast } from '../context/ToastContext';
+import { useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { LogOut, Menu, Search, ShoppingBag, ShoppingCart, User, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useSearch } from '../context/SearchContext';
+import { Skeleton } from './Skeleton';
 import './Navbar.css';
 
 const MotionLink = motion.create(Link);
 
 export function Navbar() {
+  const menuToggle = useRef(null);
+  const reduceMotion = useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { searchQuery, setSearchQuery, clearSearch } = useSearch();
   const { isAuthenticated } = useAuth();
@@ -19,7 +23,18 @@ export function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const closeMobileMenu = () => setMobileMenuOpen(false);
+  function closeMobileMenu() {
+    if (!mobileMenuOpen) return;
+    setMobileMenuOpen(false);
+    menuToggle.current?.focus();
+  }
+
+  function handleMenuKey(event) {
+    if (event.key === 'Escape' && mobileMenuOpen) {
+      event.preventDefault();
+      closeMobileMenu();
+    }
+  }
 
   const navLinkClass = ({ isActive }) =>
     isActive ? 'navbar-link navbar-link--active' : 'navbar-link';
@@ -63,7 +78,10 @@ export function Navbar() {
           <button
             type="button"
             className="navbar-search-clear"
-            onClick={clearSearch}
+            onClick={(event) => {
+              event.currentTarget.form.querySelector('input').focus();
+              clearSearch();
+            }}
             aria-label="Clear search"
           >
             <X size={14} strokeWidth={2.2} aria-hidden="true" />
@@ -74,7 +92,15 @@ export function Navbar() {
   }
 
   return (
-    <header className="navbar-wrapper">
+    <header
+      className="navbar-wrapper"
+      onKeyDown={handleMenuKey}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          setMobileMenuOpen(false);
+        }
+      }}
+    >
       <div className="container navbar">
         {/* Brand */}
         <Link to="/" className="navbar-brand" onClick={closeMobileMenu}>
@@ -116,7 +142,15 @@ export function Navbar() {
             title={cartLabel}
           >
             <ShoppingCart size={20} strokeWidth={1.9} />
-            <span className="navbar-cart-badge">{itemCount}</span>
+            <motion.span
+              key={itemCount}
+              className="navbar-cart-badge"
+              initial={{ scale: 0.85 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 450, damping: 18 }}
+            >
+              {itemCount}
+            </motion.span>
           </MotionLink>
 
           <div className="navbar-desktop-account">
@@ -126,6 +160,7 @@ export function Navbar() {
           {/* Mobile Menu Toggle */}
           <button
             type="button"
+            ref={menuToggle}
             className="navbar-menu-toggle"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
@@ -138,80 +173,79 @@ export function Navbar() {
       </div>
 
       {/* Mobile Navigation Drawer */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            id="mobile-nav-drawer"
-            className="navbar-mobile-drawer"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22, ease: 'easeInOut' }}
-          >
-            <div className="container navbar-mobile-content">
-              {renderSearchForm('navbar-mobile-search', true)}
+      <div id="mobile-nav-drawer" inert={!mobileMenuOpen}>
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              className="navbar-mobile-drawer"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.22, ease: 'easeInOut' }}
+            >
+              <div className="container navbar-mobile-content">
+                {renderSearchForm('navbar-mobile-search', true)}
 
-              <nav className="navbar-mobile-links" aria-label="Mobile navigation">
-                <NavLink
-                  to="/"
-                  end
-                  className={({ isActive }) =>
-                    isActive
-                      ? 'navbar-mobile-link navbar-mobile-link--active'
-                      : 'navbar-mobile-link'
-                  }
-                  onClick={closeMobileMenu}
-                >
-                  Home
-                </NavLink>
-                <NavLink
-                  to="/products"
-                  className={({ isActive }) =>
-                    isActive
-                      ? 'navbar-mobile-link navbar-mobile-link--active'
-                      : 'navbar-mobile-link'
-                  }
-                  onClick={closeMobileMenu}
-                >
-                  Products
-                </NavLink>
-                {isAuthenticated && (
+                <nav className="navbar-mobile-links" aria-label="Mobile navigation">
                   <NavLink
-                    to="/orders"
+                    to="/"
+                    end
                     className={({ isActive }) =>
-                      isActive ? 'navbar-mobile-link navbar-mobile-link--active' : 'navbar-mobile-link'
+                      isActive
+                        ? 'navbar-mobile-link navbar-mobile-link--active'
+                        : 'navbar-mobile-link'
                     }
                     onClick={closeMobileMenu}
                   >
-                    Orders
+                    Home
                   </NavLink>
-                )}
-              </nav>
+                  <NavLink
+                    to="/products"
+                    className={({ isActive }) =>
+                      isActive
+                        ? 'navbar-mobile-link navbar-mobile-link--active'
+                        : 'navbar-mobile-link'
+                    }
+                    onClick={closeMobileMenu}
+                  >
+                    Products
+                  </NavLink>
+                  {isAuthenticated && (
+                    <NavLink
+                      to="/orders"
+                      className={({ isActive }) =>
+                        isActive ? 'navbar-mobile-link navbar-mobile-link--active' : 'navbar-mobile-link'
+                      }
+                      onClick={closeMobileMenu}
+                    >
+                      Orders
+                    </NavLink>
+                  )}
+                </nav>
 
-              <NavbarAccount onNavigate={closeMobileMenu} />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                <NavbarAccount onNavigate={closeMobileMenu} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </header>
   );
 }
 
 function NavbarAccount({ onNavigate }) {
+  const notify = useToast();
   const { user, isRestoring, logout } = useAuth();
   const [failedImage, setFailedImage] = useState(null);
 
   function handleLogout() {
     logout();
+    notify('You’re signed out.');
     onNavigate?.();
   }
 
   if (isRestoring) {
-    return (
-      <span className="navbar-account-loading" role="status">
-        <span className="sr-only">Checking your session</span>
-      </span>
-    );
+    return <Skeleton className="h-10 w-24 rounded-md" />;
   }
 
   if (!user) {
